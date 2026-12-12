@@ -1,0 +1,72 @@
+/* Design tokens. Values: Material 3 scales (see ui-foundations-tokens). Palette: "Cloud paper" light and a dark pair.
+   Change colours here only. Uses light-dark(): needs Chrome 123+ (shortcut: no fallback, add one if an old WebView matters). */
+@layer reset, tokens, base, components, module;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* colour roles */
+    --c-bg:            light-dark(#F5F2EC, #11131A);
+    --c-surface:       light-dark(#FFFFFF, #1A1E28);
+    --c-surface-2:     light-dark(#EBE6DD, #232836); /* tonal container */
+    --c-outline:       light-dark(#8A8174, #7C8496); /* control borders, 3:1 on bg */
+    --c-divider:       light-dark(#DDD6CB, #2C3242);
+    --c-text:          light-dark(#1F1C18, #E6E9EF);
+    --c-text-2:        light-dark(#5C564E, #A3ABBA);
+    --c-accent:        light-dark(#2F5BEA, #8EA8FF);
+    --c-on-accent:     light-dark(#FFFFFF, #0B1020);
+    --c-accent-tonal:  light-dark(#DCE4FF, #2A3560);
+    --c-on-accent-tonal: light-dark(#14286E, #DCE4FF);
+    --c-error:         light-dark(#B3261E, #FF8A80);
+    --c-on-error:      light-dark(#FFFFFF, #2B0000);
+    --c-success:       light-dark(#1B7F4B, #6FD6A0);
+    --c-warning-bg:    light-dark(#FFF1D6, #3A2C10);
+    --c-warning-text:  light-dark(#6B4200, #F6CF83);
+    --c-scrim:         rgb(0 0 0 / .32);
+    --c-focus:         light-dark(#2F5BEA, #8EA8FF);
+    --c-inverse-bg:    light-dark(#2B2723, #E6E9EF);
+    --c-inverse-text:  light-dark(#F5F2EC, #11131A);
+
+    /* spacing, 4 px base */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+    --margin: 16px;
+    --target: 48px;
+
+    /* shape */
+    --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 28px; --r-full: 9999px;
+
+    /* elevation (dp as px shadows, tonal first) */
+    --e-0: none;
+    --e-1: 0 1px 2px rgb(0 0 0 / .18), 0 1px 3px 1px rgb(0 0 0 / .1);
+    --e-2: 0 1px 2px rgb(0 0 0 / .18), 0 2px 6px 2px rgb(0 0 0 / .1);
+    --e-3: 0 1px 3px rgb(0 0 0 / .18), 0 4px 8px 3px rgb(0 0 0 / .1);
+
+    /* state layers */
+    --state-hover: .08; --state-focus: .12; --state-pressed: .12; --state-dragged: .16;
+    --state-disabled-content: .38; --state-disabled-container: .12;
+
+    /* motion */
+    --ease-standard: cubic-bezier(.2, 0, 0, 1);
+    --ease-accel: cubic-bezier(.3, 0, 1, 1);
+    --ease-decel: cubic-bezier(0, 0, 0, 1);
+    --ease-emph-decel: cubic-bezier(.05, .7, .1, 1);
+    --ease-emph-accel: cubic-bezier(.3, 0, .8, .15);
+    --dur-short2: 100ms; --dur-short3: 150ms; --dur-short4: 200ms;
+    --dur-medium1: 250ms; --dur-medium2: 300ms; --dur-medium4: 400ms;
+
+    /* type: size / line-height in rem at 16 px root, so user font size scales everything */
+    --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --t-headline-s: 400 1.5rem/2rem var(--font);
+    --t-title-l:    400 1.375rem/1.75rem var(--font);
+    --t-title-m:    500 1rem/1.5rem var(--font);
+    --t-title-s:    500 .875rem/1.25rem var(--font);
+    --t-body-l:     400 1rem/1.5rem var(--font);
+    --t-body-m:     400 .875rem/1.25rem var(--font);
+    --t-body-s:     400 .75rem/1rem var(--font);
+    --t-label-l:    500 .875rem/1.25rem var(--font);
+    --t-label-m:    500 .75rem/1rem var(--font);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"]  { color-scheme: dark; }
+}

@@ -1,0 +1,34 @@
+// Offline shell. Bump CACHE_VERSION on every release and list every file the app needs offline.
+// shortcut: cache-first for the shell, so a new release shows only after the user taps Restart; fine for personal apps.
+// data/map.json is network-first so a new export shows on the next open, with the last copy as the offline fallback.
+const CACHE_VERSION = 'v1';
+const CACHE = 'shell-' + CACHE_VERSION;
+const PRECACHE = [
+  './', 'index.html', 'shell.js', 'registry.json', 'manifest.webmanifest',
+  'styles/tokens.css', 'styles/components.css', 'styles/map.css',
+  'core/store.js', 'core/backup.js', 'core/form.js',
+  'modules/map/module.js', 'modules/map/streak.js',
+  'data/map.json',
+  'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE))); });
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// The page sends this when the user taps Restart on the update banner.
+self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); });
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).pathname.endsWith('/data/map.json')) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+});

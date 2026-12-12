@@ -1,0 +1,26 @@
+/* Learning map screen. Uses only kit tokens, so both themes and the contrast checks carry over. */
+.summary { display: grid; gap: var(--s-3); margin-block: var(--s-2); }
+.summary .sub { font: var(--t-body-m); color: var(--c-text-2); }
+.streak-row { display: flex; align-items: center; gap: var(--s-3); }
+.streak-row svg { width: 36px; height: 36px; flex: none; fill: currentColor; color: var(--c-accent); }
+.streak-n { font: var(--t-title-l); }
+.summary progress { width: 100%; height: 10px; appearance: none; border: 0; border-radius: var(--r-full); overflow: hidden; background: var(--c-surface-2); box-shadow: inset 0 0 0 1px var(--c-outline); }
+.summary progress::-webkit-progress-bar { background: var(--c-surface-2); }
+.summary progress::-webkit-progress-value { background: var(--c-accent); border-radius: var(--r-full); }
+.summary progress::-moz-progress-bar { background: var(--c-accent); border-radius: var(--r-full); }
+
+.lane { list-style: none; margin: 0; padding: 0; }
+.lane li + li::before { content: ''; display: block; width: 2px; height: var(--s-3); margin-left: calc(var(--s-4) + 13px); background: var(--c-outline); }
+.node { position: relative; display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 56px; padding: var(--s-2) var(--s-4); text-align: left; cursor: pointer; border-radius: var(--r-md); border: 1px solid var(--c-outline); background: var(--c-surface); color: var(--c-text); font: var(--t-body-l); }
+.node svg { width: 28px; height: 28px; flex: none; fill: currentColor; }
+.node .title, .node .sub { display: block; }
+.node .title { font: var(--t-title-m); }
+.node .sub { font: var(--t-body-m); }
+.node[data-status="done"] svg { color: var(--c-success); }
+.node[data-status="done"] .sub { color: var(--c-text-2); }
+.node[data-status="available"] { border: 2px solid var(--c-accent); background: var(--c-accent-tonal); color: var(--c-on-accent-tonal); }
+.node[data-status="locked"] { border-style: dashed; background: transparent; color: var(--c-text-2); }
+
+.node-sheet h3 { font: var(--t-title-s); margin-top: var(--s-4); }
+.node-sheet ul { list-style: disc; padding-left: var(--s-6); }
+.node-sheet p { margin-block: var(--s-2); }

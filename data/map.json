@@ -1,0 +1,167 @@
+{
+ "generated": "2026-12-12",
+ "tracks": [
+  {
+   "id": "course",
+   "title": "High-lift system safety course"
+  },
+  {
+   "id": "rel",
+   "title": "Reliability maths"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ss-s0",
+   "title": "S0 Introduction",
+   "track": "course",
+   "prereqs": [],
+   "planned": false,
+   "completed": "2026-11-09",
+   "status": "done"
+  },
+  {
+   "id": "ss-m1-s1",
+   "title": "M1 S1 System boundaries",
+   "track": "course",
+   "prereqs": [
+    "ss-s0"
+   ],
+   "planned": false,
+   "completed": "2026-11-10",
+   "status": "done"
+  },
+  {
+   "id": "ss-m2-s1",
+   "title": "M2 S1 Why high-lift",
+   "track": "course",
+   "prereqs": [
+    "ss-m1-s1"
+   ],
+   "planned": false,
+   "completed": "2026-11-16",
+   "status": "done"
+  },
+  {
+   "id": "rm-s1",
+   "title": "S1 Gates",
+   "track": "rel",
+   "prereqs": [],
+   "planned": false,
+   "completed": "2026-11-23",
+   "status": "done"
+  },
+  {
+   "id": "rm-s2",
+   "title": "S2 Exposure and latent",
+   "track": "rel",
+   "prereqs": [
+    "rm-s1"
+   ],
+   "planned": false,
+   "completed": "2026-11-27",
+   "status": "done"
+  },
+  {
+   "id": "rm-s3",
+   "title": "S3 Check intervals",
+   "track": "rel",
+   "prereqs": [
+    "rm-s2"
+   ],
+   "planned": false,
+   "completed": "2026-11-29",
+   "status": "done"
+  },
+  {
+   "id": "rm-s4",
+   "title": "S4 Average exposure",
+   "track": "rel",
+   "prereqs": [
+    "rm-s3"
+   ],
+   "planned": false,
+   "completed": "2026-11-30",
+   "status": "done"
+  },
+  {
+   "id": "rm-s5",
+   "title": "S5 Monitor tree",
+   "track": "rel",
+   "prereqs": [
+    "rm-s4"
+   ],
+   "planned": false,
+   "completed": "2026-12-01",
+   "status": "done"
+  },
+  {
+   "id": "rm-s6",
+   "title": "S6 Failure order",
+   "track": "rel",
+   "prereqs": [
+    "rm-s5"
+   ],
+   "planned": false,
+   "completed": "2026-12-03",
+   "status": "done"
+  },
+  {
+   "id": "rm-s7",
+   "title": "S7 MMEL dispatch",
+   "track": "rel",
+   "prereqs": [
+    "rm-s6"
+   ],
+   "planned": false,
+   "completed": "2026-12-07",
+   "status": "done"
+  },
+  {
+   "id": "rm-s8",
+   "title": "S8 Markov, repairable items",
+   "track": "rel",
+   "prereqs": [
+    "rm-s7"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "available"
+  },
+  {
+   "id": "rm-s9",
+   "title": "S9 Common cause",
+   "track": "rel",
+   "prereqs": [
+    "rm-s7"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "available"
+  },
+  {
+   "id": "rm-s10",
+   "title": "S10 Probability vs DAL",
+   "track": "rel",
+   "prereqs": [
+    "rm-s8",
+    "rm-s9"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "rm-s11",
+   "title": "S11 End-to-end example",
+   "track": "rel",
+   "prereqs": [
+    "rm-s10"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  }
+ ],
+ "next": "rm-s8"
+}
