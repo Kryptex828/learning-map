@@ -4,29 +4,27 @@
 
 @layer tokens {
   :root {
-    color-scheme: light dark;
-
     /* colour roles */
-    --c-bg:            light-dark(#F5F2EC, #11131A);
-    --c-surface:       light-dark(#FFFFFF, #1A1E28);
-    --c-surface-2:     light-dark(#EBE6DD, #232836); /* tonal container */
-    --c-outline:       light-dark(#8A8174, #7C8496); /* control borders, 3:1 on bg */
-    --c-divider:       light-dark(#DDD6CB, #2C3242);
-    --c-text:          light-dark(#1F1C18, #E6E9EF);
-    --c-text-2:        light-dark(#5C564E, #A3ABBA);
-    --c-accent:        light-dark(#2F5BEA, #8EA8FF);
-    --c-on-accent:     light-dark(#FFFFFF, #0B1020);
-    --c-accent-tonal:  light-dark(#DCE4FF, #2A3560);
-    --c-on-accent-tonal: light-dark(#14286E, #DCE4FF);
+    --c-bg:            light-dark(#F3F6F7, #0D1117);
+    --c-surface:       light-dark(#FFFFFF, #151B23);
+    --c-surface-2:     light-dark(#E6ECEE, #1D2530); /* tonal container */
+    --c-outline:       light-dark(#74808A, #6B7888); /* control borders, 3:1 on bg */
+    --c-divider:       light-dark(#D6DEE1, #263140);
+    --c-text:          light-dark(#14191D, #E8EDF2);
+    --c-text-2:        light-dark(#4F5B66, #9FABBA);
+    --c-accent:        light-dark(#0B7A75, #5FD3C6); /* the one accent: teal */
+    --c-on-accent:     light-dark(#FFFFFF, #04211F);
+    --c-accent-tonal:  light-dark(#D2F0EC, #12403D);
+    --c-on-accent-tonal: light-dark(#064E4A, #BFF4EC);
     --c-error:         light-dark(#B3261E, #FF8A80);
     --c-on-error:      light-dark(#FFFFFF, #2B0000);
     --c-success:       light-dark(#1B7F4B, #6FD6A0);
     --c-warning-bg:    light-dark(#FFF1D6, #3A2C10);
     --c-warning-text:  light-dark(#6B4200, #F6CF83);
-    --c-scrim:         rgb(0 0 0 / .32);
-    --c-focus:         light-dark(#2F5BEA, #8EA8FF);
-    --c-inverse-bg:    light-dark(#2B2723, #E6E9EF);
-    --c-inverse-text:  light-dark(#F5F2EC, #11131A);
+    --c-scrim:         rgb(0 0 0 / .48);
+    --c-focus:         light-dark(#0B7A75, #5FD3C6);
+    --c-inverse-bg:    light-dark(#222B33, #E8EDF2);
+    --c-inverse-text:  light-dark(#F3F6F7, #0D1117);
 
     /* spacing, 4 px base */
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
@@ -66,7 +64,11 @@
     --t-body-s:     400 .75rem/1rem var(--font);
     --t-label-l:    500 .875rem/1.25rem var(--font);
     --t-label-m:    500 .75rem/1rem var(--font);
+    --t-display:    700 2.5rem/1 var(--font);
   }
+  /* dark-first: dark unless the phone asks for light */
+  :root { color-scheme: dark; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; } }
   :root[data-theme="light"] { color-scheme: light; }
   :root[data-theme="dark"]  { color-scheme: dark; }
 }

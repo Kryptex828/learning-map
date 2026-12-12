@@ -9,6 +9,7 @@ import { mergeRecords, validate, migrate, FORMAT } from './core/backup.js';
 import { check, rules } from './core/form.js';
 import { open, forModule, meta } from './core/store.js';
 import { results as streakResults } from './modules/map/streak.test.mjs';
+import { results as layoutResults } from './modules/map/layout.test.mjs';
 
 const out = []; let pass = 0, fail = 0;
 const crash = (m) => { document.getElementById('result').textContent = out.join('\n') + '\nCRASH ' + m; console.log('SELFTEST CRASH ' + m); };
@@ -28,7 +29,7 @@ const e = check({ n: '', amt: '12,5x' }, { n: [rules.required('need')], amt: [ru
 t('form rules: required and amount', e.n === 'need' && e.amt === 'bad' && !check({ amt: '12,50' }, { amt: [rules.amount('bad')] }).amt);
 
 // ---- streak rules (learning map)
-for (const [name, ok] of streakResults()) t(name, ok);
+for (const [name, ok] of [...streakResults(), ...layoutResults()]) t(name, ok);
 // ---- storage (kit)
 await open(['t1', 't2'], { name: 'selftest-' + Date.now() });
 const s = forModule('t1');
@@ -65,18 +66,33 @@ const nodes = [...d().querySelectorAll('.node')];
 t('app boots with navigation', !!d().querySelector('.nav a'));
 t('map: one card per node in map.json', nodes.length === data.nodes.length && nodes.length > 0, `${nodes.length} vs ${data.nodes.length}`);
 t('map: card state matches map.json', data.nodes.every((n) => d().querySelector(`.node[data-id="${n.id}"]`)?.dataset.status === n.status));
-t('map: every card has an icon and a text label (not colour alone)', nodes.every((b) => b.querySelector('svg') && /^(Done|Ready|Needs)/.test(b.querySelector('.sub')?.textContent || '')));
+t('map: every card has an icon and a text label (not colour alone)', nodes.every((b) => b.querySelector('svg') && /^(Done|Ready|Locked)/.test(b.querySelector('.sub')?.textContent || '')));
 const next = data.nodes.find((n) => n.id === data.next);
-t('map: Next button names an available node', !next || (d().querySelector('#next')?.textContent === 'Next: ' + next.title && next.status === 'available'));
-t('map: streak and progress shown', /\d+-day streak/.test(d().querySelector('.streak-n')?.textContent || '') && +d().querySelector('progress')?.value === data.nodes.filter((n) => n.status === 'done').length);
+const nextCard = d().querySelector('.node[data-next="true"]');
+t('map: Next card and button name an available node', !next || (d().querySelector('.next-title')?.textContent === next.title && !!d().querySelector('#next') && nextCard?.dataset.id === next.id && next.status === 'available'));
+t('map: streak, ring progress and 7-day strip shown', /\d+-day streak/.test(d().querySelector('.streak-n')?.textContent || '') && +d().querySelector('[role=progressbar]')?.getAttribute('aria-valuenow') === data.nodes.filter((n) => n.status === 'done').length && d().querySelectorAll('.week .day').length === 7);
+t('map: one edge per prerequisite link', d().querySelectorAll('.edge').length === data.nodes.reduce((a, n) => a + n.prereqs.length, 0));
+const scr = d().querySelector('.graph-scroll');
+t('map: graph pans sideways, is focusable and labelled', scr.scrollWidth > scr.clientWidth && scr.tabIndex === 0 && !!scr.getAttribute('aria-label'), `${scr.scrollWidth} vs ${scr.clientWidth}`);
+t('map: opens scrolled to the next session', !nextCard || (() => { const a = nextCard.getBoundingClientRect(); const b = scr.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })());
+const avNode = d().querySelector('.node[data-status="available"]');
+if (avNode) { avNode.click(); await sleep(400); const dd = d().querySelector('dialog.sheet'); t('map: ready session sheet has copy and close buttons and a name', !!dd?.querySelector('#copy') && !!dd.querySelector('#close') && !!dd.getAttribute('aria-labelledby')); dd?.close(); await sleep(300); }
 nodes[0].click(); await sleep(300);
 const dlg = d().querySelector('dialog.sheet');
-t('map: tapping a card opens its detail sheet', !!dlg?.open && dlg.textContent.includes(data.nodes[0].title), `dlg=${!!dlg} open=${dlg?.open} text=${dlg?.textContent.slice(0, 60)} dialogs=${d().querySelectorAll('dialog').length}`);
+t('map: tapping a card opens its detail sheet', !!dlg?.open && dlg.textContent.includes(nodes[0].querySelector('.title').textContent), `dlg=${!!dlg} open=${dlg?.open} text=${dlg?.textContent.slice(0, 60)} dialogs=${d().querySelectorAll('dialog').length}`);
 dlg?.close(); await sleep(300);
 const tgt = [...d().querySelectorAll('.nav a, button, .btn, .icon-btn, input:not([type=checkbox]):not([type=file]), select')].filter((el) => !el.closest('[hidden]') && el.offsetParent);
 const small = tgt.filter((el) => { const b = el.getBoundingClientRect(); return b.height < 47.5 || b.width < 47.5; }).map((el) => el.outerHTML.slice(0, 60));
 t(`touch targets >= 48 px (${tgt.length} checked)`, small.length === 0, small.join(' | '));
 t('no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
+d().documentElement.style.fontSize = '200%';
+d().defaultView.location.hash = '#/settings'; await sleep(300); d().defaultView.location.hash = '#/map'; await sleep(800); // redraw so the graph rescales
+const big = d().querySelector('.node');
+t('200% text: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
+t('200% text: node text stays inside its card', [...d().querySelectorAll('.node')].every((b) => b.querySelector('.n-txt').getBoundingClientRect().height <= b.clientHeight), `${big.querySelector('.n-txt').getBoundingClientRect().height} vs ${big.clientHeight}`);
+d().documentElement.style.fontSize = '';
+d().defaultView.location.hash = '#/settings'; await sleep(400);
+d().defaultView.location.hash = '#/map'; await sleep(600);
 d().defaultView.location.hash = '#/settings'; await sleep(400);
 t('settings page renders backup section', /Export backup/.test(d().querySelector('#view').textContent));
 t('settings page: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
