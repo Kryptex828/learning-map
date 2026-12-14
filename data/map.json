@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12",
+ "generated": "2026-12-14",
  "tracks": [
   {
    "id": "course",
@@ -8,6 +8,10 @@
   {
    "id": "rel",
    "title": "Reliability maths"
+  },
+  {
+   "id": "fin",
+   "title": "Financial literacy"
   }
  ],
  "nodes": [
@@ -157,6 +161,92 @@
    "track": "rel",
    "prereqs": [
     "rm-s10"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "fl-s1",
+   "title": "S1 Tax diagnostic, marginal rate",
+   "track": "fin",
+   "prereqs": [],
+   "planned": false,
+   "completed": "2026-11-30",
+   "status": "done"
+  },
+  {
+   "id": "fl-s2",
+   "title": "S2 Super and decision maths diagnostic",
+   "track": "fin",
+   "prereqs": [
+    "fl-s1"
+   ],
+   "planned": false,
+   "completed": "2026-11-30",
+   "status": "done"
+  },
+  {
+   "id": "fl-s3",
+   "title": "S3 Medicare levy vs surcharge",
+   "track": "fin",
+   "prereqs": [
+    "fl-s2"
+   ],
+   "planned": false,
+   "completed": "2026-12-03",
+   "status": "done"
+  },
+  {
+   "id": "fl-s4",
+   "title": "S4 Withholding vs the return",
+   "track": "fin",
+   "prereqs": [
+    "fl-s3"
+   ],
+   "planned": false,
+   "completed": "2026-12-07",
+   "status": "done"
+  },
+  {
+   "id": "fl-s5",
+   "title": "S5 Deductions and offsets",
+   "track": "fin",
+   "prereqs": [
+    "fl-s4"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "available"
+  },
+  {
+   "id": "fl-s6",
+   "title": "S6 myTax walkthrough",
+   "track": "fin",
+   "prereqs": [
+    "fl-s5"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "fl-s7",
+   "title": "S7 Opportunity cost",
+   "track": "fin",
+   "prereqs": [
+    "fl-s6"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "fl-s8",
+   "title": "S8 Time value and inflation",
+   "track": "fin",
+   "prereqs": [
+    "fl-s7"
    ],
    "planned": false,
    "completed": null,
