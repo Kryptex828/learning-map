@@ -122,6 +122,17 @@
    "status": "done"
   },
   {
+   "id": "rm-s8d",
+   "title": "S8 Dispatch with redundancy",
+   "track": "rel",
+   "prereqs": [
+    "rm-s7"
+   ],
+   "planned": false,
+   "completed": "2026-12-12",
+   "status": "done"
+  },
+  {
    "id": "rm-s8",
    "title": "S8 Markov, repairable items",
    "track": "rel",
