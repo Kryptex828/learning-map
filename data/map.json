@@ -134,7 +134,7 @@
   },
   {
    "id": "rm-s8",
-   "title": "S8 Markov, repairable items",
+   "title": "S9 Markov, repairable items",
    "track": "rel",
    "prereqs": [
     "rm-s7"
@@ -145,7 +145,7 @@
   },
   {
    "id": "rm-s9",
-   "title": "S9 Common cause",
+   "title": "S10 Common cause",
    "track": "rel",
    "prereqs": [
     "rm-s7"
@@ -156,7 +156,7 @@
   },
   {
    "id": "rm-s10",
-   "title": "S10 Probability vs DAL",
+   "title": "S11 Probability vs DAL",
    "track": "rel",
    "prereqs": [
     "rm-s8",
@@ -168,7 +168,7 @@
   },
   {
    "id": "rm-s11",
-   "title": "S11 End-to-end example",
+   "title": "S12 End-to-end example",
    "track": "rel",
    "prereqs": [
     "rm-s10"
