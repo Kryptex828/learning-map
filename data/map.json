@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14",
+ "generated": "2026-12-18",
  "tracks": [
   {
    "id": "course",
@@ -12,6 +12,10 @@
   {
    "id": "fin",
    "title": "Financial literacy"
+  },
+  {
+   "id": "jd",
+   "title": "Judgment and decisions"
   }
  ],
  "nodes": [
@@ -227,8 +231,8 @@
     "fl-s4"
    ],
    "planned": false,
-   "completed": null,
-   "status": "available"
+   "completed": "2026-12-14",
+   "status": "done"
   },
   {
    "id": "fl-s6",
@@ -239,7 +243,7 @@
    ],
    "planned": false,
    "completed": null,
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "fl-s7",
@@ -258,6 +262,92 @@
    "track": "fin",
    "prereqs": [
     "fl-s7"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s1",
+   "title": "S1 Two modes of thinking",
+   "track": "jd",
+   "prereqs": [],
+   "planned": false,
+   "completed": null,
+   "status": "available"
+  },
+  {
+   "id": "jd-s2",
+   "title": "S2 Heuristics",
+   "track": "jd",
+   "prereqs": [
+    "jd-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s3",
+   "title": "S3 Confirmation bias and dissonance",
+   "track": "jd",
+   "prereqs": [
+    "jd-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s4",
+   "title": "S4 Emotion and reasoning",
+   "track": "jd",
+   "prereqs": [
+    "jd-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s5",
+   "title": "S5 Choices under uncertainty",
+   "track": "jd",
+   "prereqs": [
+    "jd-s4"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s6",
+   "title": "S6 Groups and groupthink",
+   "track": "jd",
+   "prereqs": [
+    "jd-s5"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s7",
+   "title": "S7 Debiasing that works",
+   "track": "jd",
+   "prereqs": [
+    "jd-s6"
+   ],
+   "planned": false,
+   "completed": null,
+   "status": "locked"
+  },
+  {
+   "id": "jd-s8",
+   "title": "S8 Capstone: decision audit",
+   "track": "jd",
+   "prereqs": [
+    "jd-s7"
    ],
    "planned": false,
    "completed": null,
