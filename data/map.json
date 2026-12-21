@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-21",
  "tracks": [
   {
    "id": "course",
@@ -273,8 +273,8 @@
    "track": "jd",
    "prereqs": [],
    "planned": false,
-   "completed": null,
-   "status": "available"
+   "completed": "2026-12-21",
+   "status": "done"
   },
   {
    "id": "jd-s2",
@@ -285,7 +285,7 @@
    ],
    "planned": false,
    "completed": null,
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "jd-s3",
