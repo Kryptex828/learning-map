@@ -29,6 +29,8 @@ export function results() {
   t('size scales with the font size (k = 2 doubles node and canvas)', big.g.NW === 2 * G.NW && big.width > L.width * 1.9 && big.pos.get('b6').y > L.pos.get('b6').y * 1.9);
   const cyc = layout({ tracks: sample.tracks, nodes: [n('x', 'a', ['y']), n('y', 'a', ['x'])] });
   t('a cycle does not hang', cyc.pos.size === 2);
+  const K = layout({ ...sample, links: [{ a: 'b1', b: 'a2', why: 'w' }, { a: 'a1', b: 'gone', why: 'w' }] });
+  t('links: drawn between the facing sides, unknown ids skipped, no effect on positions', K.links.length === 1 && K.links[0].d.startsWith(`M${p('a2').x + G.NW} `) && K.links[0].d.endsWith(` ${p('b1').x} ${p('b1').y + G.NH / 2}`) && K.pos.get('b6').y === p('b6').y && L.links.length === 0);
   const c = chain(sample.nodes, 'b3');
   t('chain: everything before and after, not siblings or other courses', [...c.before].sort().join() === 'b1,b2' && [...c.after].sort().join() === 'b5,b6');
   const vp = { w: 360, h: 500 }; const size = { w: 1200, h: 1500 }; const near = (a, b) => Math.abs(a - b) < 1e-6;

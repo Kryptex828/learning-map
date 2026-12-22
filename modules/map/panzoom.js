@@ -50,6 +50,11 @@ export function attach(el, canvas, size, { foot = () => 0, head = () => 0, onCha
       const to = (from, b) => reveal(from, b, vp(), foot(), head() * v.s);
       set(to(to(v, union([box, ...around])), box), true);
     },
+    showAll(boxes) { // zooms out, never in, until every box is in the free area
+      const { w, h } = vp(); const u = union(boxes); const top = EDGE + head() * v.s; const room = h - foot() - EDGE - top;
+      const s = clamp(Math.min((w - EDGE * 2) / u.w, room / u.h), minS(), v.s);
+      set({ s, x: (w - u.w * s) / 2 - u.x * s, y: top + (room - u.h * s) / 2 - u.y * s }, true);
+    },
     centre(box, s) { const { w, h } = vp(); set({ s, x: w / 2 - (box.x + box.w / 2) * s, y: (h - foot() + head() * s) / 2 - (box.y + box.h / 2) * s }, true); },
   };
 

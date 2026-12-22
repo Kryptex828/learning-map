@@ -433,5 +433,57 @@
    "status": "locked"
   }
  ],
+ "links": [
+  {
+   "a": "ss-s0",
+   "b": "rm-s9c",
+   "why": "S0 explains why asymmetry is worse than losing the flaps. The capstone puts numbers on it."
+  },
+  {
+   "a": "ss-s0",
+   "b": "rm-s11",
+   "why": "S0 teaches the functional hazard assessment, the first step of the end-to-end example."
+  },
+  {
+   "a": "jd-s1",
+   "b": "rm-s1",
+   "why": "Gut feel cannot judge a 1 in a billion chance, because nobody gets feedback on it. Gates work it out instead."
+  },
+  {
+   "a": "jd-s2",
+   "b": "rm-s11",
+   "why": "Guess the probability before building the tree, then see how far that first number pulled you."
+  },
+  {
+   "a": "jd-s2",
+   "b": "fl-s10",
+   "why": "Both cover anchoring: the first number you see sets what feels right."
+  },
+  {
+   "a": "jd-s3",
+   "b": "fl-s10",
+   "why": "Both cover sunk cost: money or effort already spent should not steer the next choice."
+  },
+  {
+   "a": "jd-s5",
+   "b": "fl-s10",
+   "why": "Same material from two sides: how framing and loss aversion shape money choices."
+  },
+  {
+   "a": "jd-s3",
+   "b": "rm-s10",
+   "why": "Defending a safety argument you already believe is where confirmation bias bites."
+  },
+  {
+   "a": "jd-s6",
+   "b": "rm-s9",
+   "why": "Reviewers who share assumptions are not independent, like channels that share a power supply."
+  },
+  {
+   "a": "jd-s7",
+   "b": "ss-s0",
+   "why": "A premortem and a hazard assessment both start from the failure and work back."
+  }
+ ],
  "next": "fl-s6"
 }

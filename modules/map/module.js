@@ -16,6 +16,7 @@ const IC = {
   minus: 'M5 11h14v2H5z',
   fit: 'M5 5h5V3H3v7h2zm5 14H5v-5H3v7h7zm11-5h-2v5h-5v2h7zm-2-4h2V3h-7v2h5z',
   close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
   arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
 };
 // Opens Claude with the prompt filled in and the vault picked; you still press send.
@@ -54,6 +55,7 @@ export default {
       const short = (n) => (n.status === 'done' ? `Done ${fmt(n.completed, false)}` : n.status === 'available' ? (n.planned ? 'Ready, no notes' : 'Ready') : 'Locked');
       const code = (n) => n.title.match(/^(M\d+ )?S\d+/)?.[0] || n.title.slice(0, 5); // all that fits on a card when zoomed out
       const trackOf = (n) => data.tracks.find((t) => t.id === n.track)?.title || '';
+      const related = (id) => (data.links || []).filter((l) => l.a === id || l.b === id).map((l) => ({ n: byId.get(l.a === id ? l.b : l.a), why: l.why })).filter((r) => r.n);
       const done = data.nodes.filter((n) => n.status === 'done').length;
       const total = data.nodes.length;
       const act = activity(data.nodes);
@@ -96,7 +98,8 @@ export default {
         const mine = data.nodes.filter((n) => n.track === l.id);
         return `<div class="lane-band" style="left:${l.x}px;width:${l.w}px"><span class="lane-name">${esc(l.title)}<b>${mine.filter((n) => n.status === 'done').length} of ${mine.length} done</b></span></div>`;
       }).join('');
-      const edgesHtml = L.edges.map((e) => `<g class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-state="${e.state}"><path d="${e.d}"/><path class="head" d="${e.head}"/></g>`).join('');
+      const edgesHtml = L.edges.map((e) => `<g class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-state="${e.state}"><path d="${e.d}"/><path class="head" d="${e.head}"/></g>`).join('')
+        + L.links.map((l) => `<path class="link" data-a="${esc(l.a)}" data-b="${esc(l.b)}" d="${l.d}"/>`).join('');
 
       const step = (n) => `<li><button type="button" class="step" data-id="${esc(n.id)}" data-status="${n.status}"${next?.id === n.id ? ' data-next="true"' : ''}>
           <span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span>
@@ -168,16 +171,19 @@ export default {
         },
       });
       const boxOf = (id) => { const p = L.pos.get(id); return { x: p.x, y: p.y, w: L.g.NW, h: L.g.NH }; };
-      const hop = (n) => `<li><button type="button" class="hop" data-hop="${esc(n.id)}"><span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span><span class="grow">${esc(n.title)}<span class="sr-only">. ${STATE_WORD[n.status]}. Show on the map</span></span></button></li>`;
+      const hop = (n, why = '') => `<li><button type="button" class="hop" data-hop="${esc(n.id)}"><span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span><span class="grow">${esc(n.title)}<span class="sr-only">. ${STATE_WORD[n.status]}. Show on the map</span>${why ? `<span class="next-sub">${esc(trackOf(n))}. ${esc(why)}</span>` : ''}</span></button></li>`;
       let selected = null;
       const select = (id) => {
         selected = id;
         const n = byId.get(id);
         const c = n && chain(data.nodes, id);
         const on = n && new Set([id, ...c.before, ...c.after]);
+        const rel = n ? related(id) : [];
         graph.toggleAttribute('data-picked', !!n);
+        root.querySelectorAll('.link').forEach((l) => l.toggleAttribute('data-on', !!n && (l.dataset.a === id || l.dataset.b === id)));
         root.querySelectorAll('.node').forEach((b) => {
           b.toggleAttribute('data-on', !!on?.has(b.dataset.id));
+          b.toggleAttribute('data-related', rel.some((r) => r.n.id === b.dataset.id));
           if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
         });
         root.querySelectorAll('.edge').forEach((e) => {
@@ -196,13 +202,15 @@ export default {
         const col = (title, list, none) => `<div><h3>${title}</h3>${list.length ? `<ul>${list.map(hop).join('')}</ul>` : `<p class="none">${none}</p>`}</div>`;
         info.innerHTML = `<div class="info-top"><div class="grow"><p class="info-t">${esc(n.title)}</p><p class="next-sub">${esc(trackOf(n))}. ${STATE_WORD[n.status]}. ${c.before.size} before it, ${c.after.size} after.</p></div>
             <button type="button" class="btn tonal" id="details">Details</button><button type="button" class="icon-btn" id="clear" aria-label="Clear selection">${svg(IC.close)}</button></div>
-          <div class="links">${col('Needs', needs, 'Nothing. It starts here.')}${col('Opens up', opens, 'Nothing yet.')}</div>`;
+          <div class="links">${col('Needs', needs, 'Nothing. It starts here.')}${col('Opens up', opens, 'Nothing yet.')}</div>
+          ${rel.length ? `<div class="links"><div><h3>Related in other courses</h3><ul>${rel.map((r) => hop(r.n, r.why)).join('')}</ul></div></div>` : ''}`;
         info.querySelector('#details').addEventListener('click', () => open(id));
         info.querySelector('#clear').addEventListener('click', () => { select(null); root.querySelector('.viewport').focus({ preventScroll: true }); });
         info.querySelectorAll('[data-hop]').forEach((b) => b.addEventListener('click', () => {
           select(b.dataset.hop); info.querySelector('#details').focus({ preventScroll: true }); // the tapped button is gone
         }));
-        pz.reveal(boxOf(id), [...needs, ...opens].map((m) => boxOf(m.id)));
+        if (far && rel.length) pz.showAll([id, ...rel.map((r) => r.n.id)].map(boxOf)); // from the overview, show both ends of every link
+        else pz.reveal(boxOf(id), [...needs, ...opens].map((m) => boxOf(m.id)));
       };
       select(null);
       root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => (b.dataset.zoom === 'fit' ? pz.fit() : pz.zoom(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5))));
@@ -228,6 +236,7 @@ export default {
           ${n.status === 'available' && !n.planned ? '' : `<p class="lead">${esc(detail(n))}${n.status === 'done' ? `. Recall ${dueDate(n) <= today ? 'due now' : 'due ' + fmt(dueDate(n))}` : ''}</p>`}
           ${n.prereqs.length ? `<h3>Needs</h3><ul class="rel">${n.prereqs.map((p) => { const q = byId.get(p); return `<li data-ok="${q.status === 'done'}">${svg(q.status === 'done' ? IC.check : IC.hourglass)}<span class="grow">${esc(q.title)}</span><span class="rel-s">${q.status === 'done' ? 'Done' : 'Not done'}</span></li>`; }).join('')}</ul>` : ''}
           ${unlocks.length ? `<h3>Opens up</h3><ul class="rel">${unlocks.map((m) => `<li>${svg(IC.arrow)}<span class="grow">${esc(m.title)}</span><span class="rel-s">${STATE_WORD[m.status]}</span></li>`).join('')}</ul>` : ''}
+          ${related(id).length ? `<h3>Related in other courses</h3><ul class="rel">${related(id).map((r) => `<li>${svg(IC.link)}<span class="grow">${esc(r.n.title)}<span class="next-sub">${esc(trackOf(r.n))}. ${esc(r.why)}</span></span><span class="rel-s">${STATE_WORD[r.n.status]}</span></li>`).join('')}</ul>` : ''}
           ${n.status !== 'locked' ? `<h3>${n.status === 'done' ? 'Recall it' : 'Start it'}</h3><p class="muted">Opens Claude with this filled in. Check it, then send.</p>
             <code class="prompt">${esc(prompt)}</code>
             ${go(prompt, n.status === 'done' ? 'Recall in Claude' : 'Start in Claude')}

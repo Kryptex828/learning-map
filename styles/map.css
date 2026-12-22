@@ -106,7 +106,10 @@
   .edge[data-state="pending"] path { stroke: var(--c-outline); stroke-dasharray: calc(3px * var(--w)) calc(4px * var(--w)); }
   .edge .head.head { stroke-dasharray: none; }
   .edge[data-direct] path { stroke-width: calc(3.5px * var(--w)); }
-  .graph[data-picked] :is(.node, .edge):not([data-on]) { opacity: .25; }
+  .graph[data-picked] :is(.node, .edge):not([data-on], [data-related]) { opacity: .25; }
+  .link { display: none; stroke: var(--c-text); stroke-width: calc(1.5px * var(--w)); stroke-dasharray: calc(6px * var(--w)) calc(4px * var(--w)); } /* related sessions, only for the picked card */
+  .link[data-on] { display: inline; }
+  .node[data-related] { outline: calc(1.5px * var(--w)) dashed var(--c-text); outline-offset: calc(1px * var(--w)); }
 
   .node { position: absolute; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3) 0 10px; text-align: left; cursor: pointer;
     border: 1px solid var(--c-divider); border-radius: var(--r-lg); background: var(--c-surface); color: var(--c-text);
@@ -146,7 +149,7 @@
   @media (prefers-reduced-motion: reduce) { .node, .node::before { animation: none !important; } .node:hover { transform: none; } .graph.glide, .graph.glide .lane-name { transition: none; } }
 
   /* ---------- connections panel ---------- */
-  .info { position: absolute; z-index: 2; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); max-width: 560px; max-height: 50%; overflow-y: auto; margin-inline: auto; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-radius: var(--r-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-outline), var(--e-3); }
+  .info { position: absolute; z-index: 2; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); max-width: 560px; max-height: 45%; overflow-y: auto; margin-inline: auto; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-radius: var(--r-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-outline), var(--e-3); }
   .info-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-1); font: var(--t-body-m); }
   .info-top > .grow { min-width: min(8rem, 100%); }
   .info-top .btn { padding-inline: var(--s-4); }
@@ -158,6 +161,9 @@
   .hop { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 48px; padding: var(--s-1) 0; border: 0; border-top: 1px solid var(--c-divider); background: none; color: var(--c-text); font: var(--t-body-m); text-align: left; cursor: pointer; }
   .hop .n-ic { width: 24px; height: 24px; }
   .hop .n-ic svg { width: 14px; height: 14px; }
+  .hop .next-sub, .rel .next-sub { font: var(--t-body-m); }
+  .hop:has(.next-sub) { padding-block: var(--s-2); }
+  .rel li:has(.next-sub) { padding-block: var(--s-2); }
   .hop:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
   .map-foot { margin-top: var(--s-3); font: var(--t-label-m); color: var(--c-text-2); text-align: center; }
 

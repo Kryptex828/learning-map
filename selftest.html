@@ -115,7 +115,7 @@ const ch = chain(data.nodes, mid.id); const want = new Set([mid.id, ...ch.before
 t('map: tapping a card lights up its whole chain and dims the rest', data.nodes.every((n) => card(n.id).hasAttribute('data-on') === want.has(n.id)) && graph.hasAttribute('data-picked'));
 const info = d().querySelector('.info');
 const hops = [...info.querySelectorAll('[data-hop]')].map((b) => b.dataset.hop);
-t('map: the panel lists what it needs and what it opens up', info.textContent.includes(mid.title) && hops.join() === [...mid.prereqs, ...data.nodes.filter((n) => n.prereqs.includes(mid.id)).map((n) => n.id)].join(), hops.join());
+t('map: the panel lists what it needs and what it opens up', info.textContent.includes(mid.title) && hops.join() === [...mid.prereqs, ...data.nodes.filter((n) => n.prereqs.includes(mid.id)).map((n) => n.id), ...(data.links || []).filter((l) => l.a === mid.id || l.b === mid.id).map((l) => (l.a === mid.id ? l.b : l.a))].join(), hops.join());
 const clear = () => { const a = d().querySelector('.node[aria-current]').getBoundingClientRect(); const b = vpEl.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= info.getBoundingClientRect().top; };
 t('map: the picked card is not hidden by the panel', clear());
 t('map: panel touch targets >= 48 px', smallOn().filter((x) => !x.includes('class="node"')).length === 0, smallOn().join(' | '));
@@ -134,6 +134,22 @@ const hub = data.nodes.map((n) => [n, data.nodes.filter((m) => m.prereqs.include
 card(hub[0].id).click(); await settle();
 t('map: picking a card in the overview keeps its connections in view too', clear() && [...hub[0].prereqs, ...hub[1].map((m) => m.id)].every((id) => { const r = card(id).getBoundingClientRect(); return r.top >= vpEl.getBoundingClientRect().top && r.bottom <= info.getBoundingClientRect().top; }));
 t('map: zoom buttons do not cover the map', d().querySelector('.tools').getBoundingClientRect().bottom <= vpEl.getBoundingClientRect().top + 1);
+const lk = data.links || [];
+d().querySelector('#clear')?.click(); d().querySelector('[data-zoom="fit"]').click(); await settle();
+const most = data.nodes.map((n) => [n, lk.filter((l) => l.a === n.id || l.b === n.id)]).sort((a, b) => b[1].length - a[1].length)[0];
+if (lk.length) {
+  card(most[0].id).click(); await settle();
+  const others = most[1].map((l) => (l.a === most[0].id ? l.b : l.a));
+  t('links: every link is in the map, hidden until a card is picked', d().querySelectorAll('.link').length === lk.length && [...d().querySelectorAll('.link')].filter((x) => W.getComputedStyle(x).display !== 'none').length === most[1].length);
+  t('links: related cards are marked and stay bright', data.nodes.every((n) => card(n.id).hasAttribute('data-related') === others.includes(n.id)) && others.every((id) => W.getComputedStyle(card(id)).opacity === '1'));
+  t('links: from the overview, both ends of every link are in view', others.concat(most[0].id).every((id) => { const r = card(id).getBoundingClientRect(); const b = vpEl.getBoundingClientRect(); return r.left >= b.left && r.right <= b.right && r.top >= b.top && r.bottom <= info.getBoundingClientRect().top; }));
+  t('links: the panel gives each one with its reason', most[1].every((l) => info.textContent.includes(l.why)) && others.every((id) => info.querySelector(`[data-hop="${id}"]`)));
+  info.querySelector(`[data-hop="${others[0]}"]`).click(); await settle();
+  t('links: tapping one jumps to it in the other course', d().querySelector('.node[aria-current]')?.dataset.id === others[0] && clear());
+  info.querySelector('#clear').click();
+  d().querySelector(`.step[data-id="${most[0].id}"]`).click(); await sleep(300);
+  t('links: the session sheet lists them too', most[1].every((l) => d().querySelector('dialog.sheet').textContent.includes(l.why))); d().querySelector('dialog.sheet').close(); await sleep(300);
+}
 const first = nodes[0]; first.click(); await sleep(50); first.click(); await sleep(400);
 const dlg = d().querySelector('dialog.sheet');
 t('map: a second tap opens the detail sheet', !!dlg?.open && !!dlg.getAttribute('aria-labelledby') && !!dlg.querySelector('#copy') && !!dlg.querySelector('#close') && dlg.textContent.includes(first.querySelector('.title').textContent));

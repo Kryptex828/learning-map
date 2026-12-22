@@ -57,7 +57,13 @@ export function layout(data, k = 1) {
       });
     }
   }
-  return { pos, lanes, edges, width, height, g: G };
+  // related sessions: a curve between the facing sides of the two cards
+  const links = (data.links || []).filter((l) => pos.has(l.a) && pos.has(l.b)).map((l) => {
+    const [a, b] = [pos.get(l.a), pos.get(l.b)].sort((p, q) => p.x - q.x);
+    const x1 = a.x + G.NW; const x2 = b.x; const y1 = a.y + G.NH / 2; const y2 = b.y + G.NH / 2; const bend = Math.max(24, (x2 - x1) / 2);
+    return { a: l.a, b: l.b, d: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}` };
+  });
+  return { pos, lanes, edges, links, width, height, g: G };
 }
 
 // Everything a session builds on (before) and everything it leads to (after), direct or not.
