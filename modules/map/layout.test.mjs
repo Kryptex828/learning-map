@@ -1,5 +1,6 @@
 // Run: node modules/map/layout.test.mjs  (also imported by selftest.html). Checks the graph layout on the real map.json shape.
-import { layout, G } from './layout.js';
+import { layout, chain, G } from './layout.js';
+import { fit, bound, zoomAt, reveal, MAX } from './panzoom.js';
 
 const n = (id, track, prereqs = [], status = 'locked') => ({ id, title: id, track, prereqs, status });
 const sample = {
@@ -14,20 +15,32 @@ export function results() {
   const out = [];
   const t = (name, ok) => out.push(['layout: ' + name, !!ok]);
   t('every node gets a position', sample.nodes.every((x) => p(x.id)));
-  t('a node sits right of all its prereqs', sample.nodes.every((x) => x.prereqs.every((q) => p(x.id).x > p(q).x)));
+  t('a node sits below all its prereqs', sample.nodes.every((x) => x.prereqs.every((q) => p(x.id).y > p(q).y)));
   t('levels follow the longest path', p('b5').level === 3 && p('b6').level === 4 && p('a2').level === 1);
-  t('branch siblings share a level but not a row', p('b3').level === p('b4').level && p('b3').row !== p('b4').row);
+  t('branch siblings share a level but not a column', p('b3').level === p('b4').level && p('b3').col !== p('b4').col);
   const boxes = sample.nodes.map((x) => ({ id: x.id, ...p(x.id) }));
   const clash = boxes.some((a, i) => boxes.some((b, j) => j > i && a.x < b.x + G.NW && b.x < a.x + G.NW && a.y < b.y + G.NH && b.y < a.y + G.NH));
   t('no two nodes overlap', !clash);
-  t('lanes do not overlap and contain their nodes', L.lanes[0].y + L.lanes[0].h <= L.lanes[1].y && boxes.every((b) => { const ln = L.lanes.find((l) => l.id === p(b.id).lane); return b.y >= ln.y && b.y + G.NH <= ln.y + ln.h; }));
+  t('lanes do not overlap and contain their nodes', L.lanes[0].x + L.lanes[0].w <= L.lanes[1].x && boxes.every((b) => { const ln = L.lanes.find((l) => l.id === p(b.id).lane); return b.x >= ln.x && b.x + G.NW <= ln.x + ln.w; }));
   t('one edge per prereq link', L.edges.length === sample.nodes.reduce((s, x) => s + x.prereqs.length, 0));
   t('edge states: done, active, pending', L.edges.find((e) => e.to === 'b2').state === 'done' && L.edges.find((e) => e.to === 'b3').state === 'active' && L.edges.find((e) => e.to === 'b5').state === 'pending');
   t('canvas fits every node', boxes.every((b) => b.x + G.NW <= L.width && b.y + G.NH <= L.height));
   const big = layout(sample, 2);
-  t('size scales with the font size (k = 2 doubles node and canvas)', big.g.NW === 2 * G.NW && big.width > L.width * 1.9 && big.pos.get('b6').x > L.pos.get('b6').x * 1.9);
+  t('size scales with the font size (k = 2 doubles node and canvas)', big.g.NW === 2 * G.NW && big.width > L.width * 1.9 && big.pos.get('b6').y > L.pos.get('b6').y * 1.9);
   const cyc = layout({ tracks: sample.tracks, nodes: [n('x', 'a', ['y']), n('y', 'a', ['x'])] });
   t('a cycle does not hang', cyc.pos.size === 2);
+  const c = chain(sample.nodes, 'b3');
+  t('chain: everything before and after, not siblings or other courses', [...c.before].sort().join() === 'b1,b2' && [...c.after].sort().join() === 'b5,b6');
+  const vp = { w: 360, h: 500 }; const size = { w: 1200, h: 1500 }; const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const f = fit(vp, size, 60);
+  t('fit: the whole map shows above the panel', f.x >= 0 && f.y >= 0 && f.x + size.w * f.s <= vp.w && f.y + size.h * f.s <= vp.h - 60);
+  const z = zoomAt({ x: -40, y: 10, s: 0.5 }, 1.5, 100, 200, 0.1);
+  t('zoom: the point under the finger stays put', near((100 + 40) / 0.5, (100 - z.x) / z.s) && near((200 - 10) / 0.5, (200 - z.y) / z.s));
+  t('zoom: stops at the limits', zoomAt(f, 99, 0, 0, 0.1).s === MAX && zoomAt(f, 0.001, 0, 0, 0.1).s === 0.1);
+  const far = bound({ x: 9e9, y: -9e9, s: 1 }, vp, size);
+  t('pan: the map cannot be lost off screen', far.x === vp.w / 2 && far.y === vp.h / 2 - size.h);
+  const box = { x: 900, y: 1200, w: 168, h: 84 }; const r = reveal({ x: 0, y: 0, s: 1 }, box, vp, 100);
+  t('reveal: brings a card into the free area, and leaves a visible one alone', r.x + 900 >= 0 && r.x + 1068 <= 360 && r.y + 1284 <= 400 && near(reveal(r, box, vp, 100).x, r.x) && near(reveal(r, box, vp, 100).y, r.y));
   return out;
 }
 

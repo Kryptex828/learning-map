@@ -1,6 +1,6 @@
-// Graph layout: one column per dependency level (left to right), one lane per track, branches on extra rows.
-// Pure function of map.json, so it is testable without a browser (layout.test.mjs).
-export const BASE = { NW: 184, NH: 84, GX: 48, GY: 16, PAD_X: 24, LANE_TOP: 44, LANE_PAD: 16, LANE_GAP: 12 };
+// Graph layout: one column per track, one row per dependency level (top to bottom), branches side by side.
+// Tall rather than wide, so the whole map fits a phone screen. Pure function of map.json, testable without a browser (layout.test.mjs).
+export const BASE = { NW: 168, NH: 84, GX: 16, GY: 40, LANE_TOP: 184, LANE_PAD: 12, LANE_GAP: 12 };
 export const G = BASE;
 
 // k scales every size with the user's font size (1 = 16 px root), so bigger text still fits inside each node.
@@ -18,45 +18,55 @@ export function layout(data, k = 1) {
   };
   data.nodes.forEach((n) => level(n));
 
+  const maxLevel = Math.max(0, ...memo.values());
+  const height = G.LANE_TOP + (maxLevel + 1) * G.NH + maxLevel * G.GY + G.LANE_PAD * 2;
   const pos = new Map();
   const lanes = [];
-  let y = 0;
+  let x = 0;
   for (const t of data.tracks) {
     const mine = data.nodes.filter((n) => n.track === t.id).sort((a, b) => memo.get(a.id) - memo.get(b.id));
-    const taken = new Map(); // level -> rows used
-    let rows = 1;
+    const taken = new Map(); // level -> columns used
+    let cols = 1;
     for (const n of mine) {
       const l = memo.get(n.id);
       const used = taken.get(l) || new Set();
       const first = n.prereqs.map((p) => pos.get(p)).find((p) => p && p.lane === t.id);
-      let r = first ? first.row : 0;
-      while (used.has(r)) r++;
-      used.add(r); taken.set(l, used);
-      rows = Math.max(rows, r + 1);
-      pos.set(n.id, { lane: t.id, row: r, level: l });
+      let c = first ? first.col : 0;
+      while (used.has(c)) c++;
+      used.add(c); taken.set(l, used);
+      cols = Math.max(cols, c + 1);
+      pos.set(n.id, { lane: t.id, col: c, level: l, x: x + G.LANE_PAD + c * (G.NW + G.GX), y: G.LANE_TOP + l * (G.NH + G.GY) });
     }
-    const h = G.LANE_TOP + rows * G.NH + (rows - 1) * G.GY + G.LANE_PAD;
-    lanes.push({ id: t.id, title: t.title, y, h, rows });
-    mine.forEach((n) => { const p = pos.get(n.id); p.x = G.PAD_X + p.level * (G.NW + G.GX); p.y = y + G.LANE_TOP + p.row * (G.NH + G.GY); });
-    y += h + G.LANE_GAP;
+    const w = G.LANE_PAD * 2 + cols * G.NW + (cols - 1) * G.GX;
+    lanes.push({ id: t.id, title: t.title, x, w, cols });
+    x += w + G.LANE_GAP;
   }
-  const maxLevel = Math.max(0, ...memo.values());
-  const width = G.PAD_X * 2 + (maxLevel + 1) * G.NW + maxLevel * G.GX;
-  const height = Math.max(0, y - G.LANE_GAP);
+  const width = Math.max(0, x - G.LANE_GAP);
 
   const edges = [];
   for (const n of data.nodes) {
     for (const pid of n.prereqs) {
       const a = pos.get(pid); const b = pos.get(n.id); const from = byId.get(pid);
-      const x1 = a.x + G.NW; const y1 = a.y + G.NH / 2; const x2 = b.x - 2; const y2 = b.y + G.NH / 2;
-      const bend = Math.max(16, (x2 - x1) / 2);
+      const x1 = a.x + G.NW / 2; const y1 = a.y + G.NH; const x2 = b.x + G.NW / 2; const y2 = b.y - 2;
+      const bend = Math.max(16, (y2 - y1) / 2);
       edges.push({
         from: pid, to: n.id,
         state: from.status === 'done' ? (n.status === 'done' ? 'done' : 'active') : 'pending',
-        d: `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`,
-        head: `M${x2 - 7} ${y2 - 5}L${x2} ${y2}L${x2 - 7} ${y2 + 5}`,
+        d: `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`,
+        head: `M${x2 - 6} ${y2 - 8}L${x2} ${y2}L${x2 + 6} ${y2 - 8}`,
       });
     }
   }
   return { pos, lanes, edges, width, height, g: G };
+}
+
+// Everything a session builds on (before) and everything it leads to (after), direct or not.
+export function chain(nodes, id) {
+  const walk = (next) => {
+    const seen = new Set(); const todo = [id];
+    while (todo.length) for (const m of next(todo.pop())) if (m !== id && !seen.has(m)) { seen.add(m); todo.push(m); }
+    return seen;
+  };
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  return { before: walk((i) => byId.get(i).prereqs), after: walk((i) => nodes.filter((n) => n.prereqs.includes(i)).map((n) => n.id)) };
 }

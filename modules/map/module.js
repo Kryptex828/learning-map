@@ -1,7 +1,8 @@
-// Learning map: weekly goal, next session, recall due, then the sessions as a vertical path (default) or a pannable graph.
+// Learning map: weekly goal, next session, recall due, then the sessions as a vertical path (default) or a map you can drag and zoom.
 // Data: data/map.json, written by the vault's export_map.py. Fetched network-first (see sw.js), so it also works offline.
 import { weekly, activity, dueDate, dueList, sydneyDay, addDays, GOAL } from './streak.js';
-import { layout } from './layout.js';
+import { layout, chain } from './layout.js';
+import { attach } from './panzoom.js';
 
 const IC = {
   map: 'M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z',
@@ -11,6 +12,10 @@ const IC = {
   flame: 'M19.48 12.35c-1.57-4.08-7.16-4.3-5.81-10.23.1-.44-.37-.78-.75-.55C9.29 3.71 6.68 8 8.87 13.62c.18.46-.36.89-.75.59-1.81-1.37-2-3.34-1.84-4.75.06-.52-.62-.77-.91-.34C4.69 10.16 4 11.84 4 14.37c.38 5.6 5.11 7.32 6.81 7.54 2.43.31 5.06-.14 6.95-1.87 2.08-1.93 2.84-5.01 1.72-7.69z',
   hourglass: 'M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z',
   copy: 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
+  plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z',
+  minus: 'M5 11h14v2H5z',
+  fit: 'M5 5h5V3H3v7h2zm5 14H5v-5H3v7h7zm11-5h-2v5h-5v2h7zm-2-4h2V3h-7v2h5z',
+  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
 };
 // Opens Claude with the prompt filled in and the vault picked; you still press send.
@@ -47,6 +52,7 @@ export default {
         : n.status === 'available' ? (n.planned ? 'Ready. Notes not written yet' : 'Ready to start')
           : 'Needs ' + unmet(n).map((p) => p.title).join(' and '));
       const short = (n) => (n.status === 'done' ? `Done ${fmt(n.completed, false)}` : n.status === 'available' ? (n.planned ? 'Ready, no notes' : 'Ready') : 'Locked');
+      const code = (n) => n.title.match(/^(M\d+ )?S\d+/)?.[0] || n.title.slice(0, 5); // all that fits on a card when zoomed out
       const trackOf = (n) => data.tracks.find((t) => t.id === n.track)?.title || '';
       const done = data.nodes.filter((n) => n.status === 'done').length;
       const total = data.nodes.length;
@@ -80,15 +86,16 @@ export default {
         const isNext = next && n.id === next.id;
         return `<button type="button" class="node" data-id="${esc(n.id)}" data-status="${n.status}"${isNext ? ' data-next="true"' : ''} style="left:${p.x}px;top:${p.y}px;width:${L.g.NW}px;height:${L.g.NH}px;--i:${i}" aria-label="${esc(n.title)}. ${esc(detail(n))}.${isNext ? ' Next up.' : ''}">
           <span class="n-ic">${svg(STATE_ICON[n.status])}</span>
+          <span class="code" aria-hidden="true">${esc(code(n))}</span>
           <span class="n-txt"><span class="title">${esc(n.title)}</span><span class="sub">${esc(short(n))}</span></span>
           ${isNext ? '<span class="badge" aria-hidden="true">Next</span>' : ''}
         </button>`;
       }).join('');
       const lanesHtml = L.lanes.map((l) => {
         const mine = data.nodes.filter((n) => n.track === l.id);
-        return `<div class="lane-band" style="top:${l.y}px;height:${l.h}px"><span class="lane-name">${esc(l.title)}<b>${mine.filter((n) => n.status === 'done').length} of ${mine.length} done</b></span></div>`;
+        return `<div class="lane-band" style="left:${l.x}px;width:${l.w}px"><span class="lane-name">${esc(l.title)}<b>${mine.filter((n) => n.status === 'done').length} of ${mine.length} done</b></span></div>`;
       }).join('');
-      const edgesHtml = L.edges.map((e) => `<g class="edge" data-state="${e.state}"><path d="${e.d}"/><path class="head" d="${e.head}"/></g>`).join('');
+      const edgesHtml = L.edges.map((e) => `<g class="edge" data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-state="${e.state}"><path d="${e.d}"/><path class="head" d="${e.head}"/></g>`).join('');
 
       const step = (n) => `<li><button type="button" class="step" data-id="${esc(n.id)}" data-status="${n.status}"${next?.id === n.id ? ' data-next="true"' : ''}>
           <span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span>
@@ -124,34 +131,90 @@ export default {
             <div class="grow"><span class="eyebrow">Recall due</span><ul>${recall.map((n) => `<li>${esc(n.title)}<span class="next-sub">${esc(trackOf(n))}</span></li>`).join('')}</ul>${due.length > recall.length ? `<span class="next-sub">${due.length - recall.length} more after these</span>` : ''}</div>
             ${go(recallPrompt(recall), 'Recall', 'tonal')}
           </section>` : ''}
-        <div class="graph-head"><h2>Sessions</h2><div class="seg" role="group" aria-label="View"><button type="button" data-view="path" aria-pressed="true">Path</button><button type="button" data-view="map" aria-pressed="false">Map</button></div></div>
+        <div class="graph-head"><h2>Sessions</h2>
+          <div class="tools" role="group" aria-label="Map zoom" hidden>
+            <button type="button" class="icon-btn" data-zoom="out" aria-label="Zoom out">${svg(IC.minus)}</button>
+            <button type="button" class="icon-btn" data-zoom="in" aria-label="Zoom in">${svg(IC.plus)}</button>
+            <button type="button" class="icon-btn" data-zoom="fit" aria-label="Show the whole map">${svg(IC.fit)}</button>
+          </div>
+          <div class="seg" role="group" aria-label="View"><button type="button" data-view="path" aria-pressed="true">Path</button><button type="button" data-view="map" aria-pressed="false">Map</button></div></div>
         <div id="path">${pathHtml}</div>
         <div id="graph" hidden>
-        <div class="graph-scroll" role="region" tabindex="0" aria-label="Session map. Scroll sideways to see all sessions.">
-          <div class="graph" style="width:${L.width}px;height:${L.height}px">
-            ${lanesHtml}
-            <svg class="edges" width="${L.width}" height="${L.height}" viewBox="0 0 ${L.width} ${L.height}" aria-hidden="true">${edgesHtml}</svg>
-            ${nodesHtml}
+          <div class="viewport" role="region" tabindex="0" aria-label="Session map. Drag to move, pinch to zoom. With a keyboard: arrow keys, plus, minus, and 0 for the whole map.">
+            <div class="graph" style="width:${L.width}px;height:${L.height}px">
+              ${lanesHtml}
+              <svg class="edges" width="${L.width}" height="${L.height}" viewBox="0 0 ${L.width} ${L.height}" aria-hidden="true">${edgesHtml}</svg>
+              ${nodesHtml}
+            </div>
           </div>
-        </div>
-        <ul class="legend" aria-label="Legend">
-          <li><span class="n-ic" data-status="done">${svg(IC.check)}</span>Done</li>
-          <li><span class="n-ic" data-status="available">${svg(IC.play)}</span>Ready to start</li>
-          <li><span class="n-ic" data-status="locked">${svg(IC.lock)}</span>Locked until its prerequisites are done</li>
-        </ul>
+          <section class="info" aria-label="Connections" aria-live="polite"></section>
         </div>
         <p class="map-foot">Map updated ${esc(fmt(data.generated))}</p>`;
 
-      const scroller = root.querySelector('.graph-scroll');
-      const centre = (id) => {
-        const p = L.pos.get(id); if (!p) return;
-        scroller.scrollTo({ left: Math.max(0, p.x + L.g.NW / 2 - scroller.clientWidth / 2) });
+      const graph = root.querySelector('.graph');
+      const info = root.querySelector('.info');
+      const laneNames = root.querySelectorAll('.lane-name');
+      let far = null; let lastS = 0;
+      const pz = attach(root.querySelector('.viewport'), graph, { w: L.width, h: L.height }, {
+        foot: () => info.offsetHeight + 8,
+        head: () => Math.max(...[...laneNames].map((el) => el.offsetHeight)),
+        onChange: (v) => {
+          if (v.s !== lastS) { lastS = v.s; graph.style.setProperty('--inv', 1 / v.s); }
+          const isFar = v.s * k < 0.7; // card text would be under 9 px: show the session number instead
+          if (isFar !== far) { far = isFar; graph.toggleAttribute('data-far', far); }
+          const down = Math.min(Math.max(0, -v.y / v.s), L.height - L.g.LANE_TOP); // course names stay in view as you move down
+          laneNames.forEach((el) => { el.style.transform = `translateY(${down}px)`; });
+        },
+      });
+      const boxOf = (id) => { const p = L.pos.get(id); return { x: p.x, y: p.y, w: L.g.NW, h: L.g.NH }; };
+      const hop = (n) => `<li><button type="button" class="hop" data-hop="${esc(n.id)}"><span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span><span class="grow">${esc(n.title)}<span class="sr-only">. ${STATE_WORD[n.status]}. Show on the map</span></span></button></li>`;
+      let selected = null;
+      const select = (id) => {
+        selected = id;
+        const n = byId.get(id);
+        const c = n && chain(data.nodes, id);
+        const on = n && new Set([id, ...c.before, ...c.after]);
+        graph.toggleAttribute('data-picked', !!n);
+        root.querySelectorAll('.node').forEach((b) => {
+          b.toggleAttribute('data-on', !!on?.has(b.dataset.id));
+          if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+        root.querySelectorAll('.edge').forEach((e) => {
+          const { from, to } = e.dataset;
+          const inChain = n && ((c.before.has(from) && (to === id || c.before.has(to))) || (c.after.has(to) && (from === id || c.after.has(from))));
+          e.toggleAttribute('data-on', !!inChain);
+          e.toggleAttribute('data-direct', !!n && (from === id || to === id));
+        });
+        if (!n) {
+          info.innerHTML = `<div class="info-top"><p class="grow">Tap a session to see how it connects.</p>${next ? '<button type="button" class="btn tonal" id="find">Find next</button>' : ''}</div>`;
+          info.querySelector('#find')?.addEventListener('click', () => { select(next.id); pz.centre(boxOf(next.id), 1); });
+          return;
+        }
+        const needs = n.prereqs.map((p) => byId.get(p));
+        const opens = data.nodes.filter((m) => m.prereqs.includes(id));
+        const col = (title, list, none) => `<div><h3>${title}</h3>${list.length ? `<ul>${list.map(hop).join('')}</ul>` : `<p class="none">${none}</p>`}</div>`;
+        info.innerHTML = `<div class="info-top"><div class="grow"><p class="info-t">${esc(n.title)}</p><p class="next-sub">${esc(trackOf(n))}. ${STATE_WORD[n.status]}. ${c.before.size} before it, ${c.after.size} after.</p></div>
+            <button type="button" class="btn tonal" id="details">Details</button><button type="button" class="icon-btn" id="clear" aria-label="Clear selection">${svg(IC.close)}</button></div>
+          <div class="links">${col('Needs', needs, 'Nothing. It starts here.')}${col('Opens up', opens, 'Nothing yet.')}</div>`;
+        info.querySelector('#details').addEventListener('click', () => open(id));
+        info.querySelector('#clear').addEventListener('click', () => { select(null); root.querySelector('.viewport').focus({ preventScroll: true }); });
+        info.querySelectorAll('[data-hop]').forEach((b) => b.addEventListener('click', () => {
+          select(b.dataset.hop); info.querySelector('#details').focus({ preventScroll: true }); // the tapped button is gone
+        }));
+        pz.reveal(boxOf(id), [...needs, ...opens].map((m) => boxOf(m.id)));
       };
+      select(null);
+      root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => (b.dataset.zoom === 'fit' ? pz.fit() : pz.zoom(b.dataset.zoom === 'in' ? 1.5 : 1 / 1.5))));
+      root.querySelector('#graph').addEventListener('keydown', (e) => { if (e.key === 'Escape' && selected) select(null); });
+      root.querySelectorAll('.node').forEach((b) => {
+        b.addEventListener('click', () => (b.dataset.id === selected ? open(selected) : select(b.dataset.id))); // second tap opens the details
+        b.addEventListener('focus', () => { if (b.matches(':focus-visible')) pz.reveal(boxOf(b.dataset.id)); });
+      });
       root.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
         root.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         root.querySelector('#path').hidden = b.dataset.view !== 'path';
-        root.querySelector('#graph').hidden = b.dataset.view !== 'map';
-        if (b.dataset.view === 'map') { if (next) centre(next.id); else scroller.scrollLeft = scroller.scrollWidth; } // a hidden graph cannot scroll
+        root.querySelector('#graph').hidden = root.querySelector('.tools').hidden = b.dataset.view !== 'map';
+        scrollTo(0, 0);
       }));
 
       const open = (id) => {
@@ -177,7 +240,7 @@ export default {
           catch { label.textContent = 'Select the text above'; status.textContent = 'Could not copy. Select the prompt text and copy it.'; }
         });
       };
-      root.querySelectorAll('.node, .step').forEach((b) => b.addEventListener('click', () => open(b.dataset.id)));
+      root.querySelectorAll('.step').forEach((b) => b.addEventListener('click', () => open(b.dataset.id)));
     };
 
     const load = async () => {

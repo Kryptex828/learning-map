@@ -47,6 +47,23 @@ try {
     fs.writeFileSync(path.join(process.env.TEMP || '/tmp', `kit-${scheme}.png`), Buffer.from(shot.data, 'base64'));
   }
   console.log('screenshots: ' + path.join(process.env.TEMP || '/tmp', 'kit-light.png') + ', kit-dark.png');
+  // real touch input: simulated pointer events cannot catch browser capture and scroll behaviour
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(1500);
+  const val = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+  const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+  const at = () => val("(() => { const q = new DOMMatrix(getComputedStyle(document.querySelector('.graph')).transform); return { x: q.e, y: q.f, s: q.a }; })()");
+  const check = (name, ok, extra) => { console.log((ok ? 'PASS' : 'FAIL') + ' touch: ' + name + (ok ? '' : ' ' + JSON.stringify(extra))); if (!ok) code = 1; };
+  await val("document.querySelector('[data-view=map]').click()"); await sleep(900);
+  const box = await val("(() => { const r = document.querySelectorAll('.node')[1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
+  const a = await at();
+  await touch('touchStart', [[120, 300], [220, 300]]); for (let i = 5; i <= 50; i += 5) await touch('touchMove', [[120 - i, 300], [220 + i, 300]]); await touch('touchEnd', []); await sleep(100);
+  const b = await at(); check('pinch doubles the zoom', Math.abs(b.s / a.s - 2) < 0.1, [a, b]);
+  await touch('touchStart', [box]); for (let i = 10; i <= 100; i += 10) await touch('touchMove', [[box[0] + i, box[1] + i / 2]]); await touch('touchEnd', []); await sleep(100);
+  const c = await at(); check('drag follows the finger and does not select', Math.abs(c.x - b.x - 100) < 12 && Math.abs(c.y - b.y - 50) < 12 && !(await val("!!document.querySelector('.node[aria-current]')")), [b, c]);
+  await val("document.querySelector('[data-zoom=fit]').click()"); await sleep(500);
+  await touch('touchStart', [box]); await touch('touchEnd', []); await sleep(400);
+  check('tap selects a card', await val("document.querySelector('.node[aria-current]') === document.querySelectorAll('.node')[1]"));
   // offline: load once so the service worker installs, reload so it controls the page, go offline, reload, expect the map
   await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(2500);
   await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(1500);
