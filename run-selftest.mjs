@@ -9,7 +9,7 @@ const server = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+$/, 'index.html'));
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404).end(); return; }
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
-}).listen(8766);
+}).listen(8766, '127.0.0.1'); // this PC only: the folder (with .git) must not be served to the LAN
 
 const profile = fs.mkdtempSync(path.join(process.env.TEMP || '/tmp', 'selftest-'));
 const proc = spawn(browser, ['--headless=new', '--disable-gpu', '--remote-debugging-port=9334', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
