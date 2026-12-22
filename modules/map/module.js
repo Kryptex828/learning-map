@@ -1,6 +1,6 @@
-// Learning map: progress hero, week strip, and a pannable graph of sessions with done / ready / locked state.
+// Learning map: weekly goal, next session, recall due, then the sessions as a vertical path (default) or a pannable graph.
 // Data: data/map.json, written by the vault's export_map.py. Fetched network-first (see sw.js), so it also works offline.
-import { streak, sydneyDay, addDays } from './streak.js';
+import { weekly, activity, dueDate, dueList, sydneyDay, addDays, GOAL } from './streak.js';
 import { layout } from './layout.js';
 
 const IC = {
@@ -13,12 +13,14 @@ const IC = {
   copy: 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',
   arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
 };
+// Opens Claude with the prompt filled in and the vault picked; you still press send.
+// Documented at support.claude.com/en/articles/14898120. Without the app installed it opens in the browser.
+const claude = (prompt) => 'https://claude.ai/code/new?repo=' + encodeURIComponent('Kryptex828/brain-vault') + '&q=' + encodeURIComponent(prompt);
 const STATE_ICON = { done: IC.check, available: IC.play, locked: IC.lock };
 const STATE_WORD = { done: 'Done', available: 'Ready', locked: 'Locked' };
 const fmt = (ymd, long = true) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 const dow = (ymd, w) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: w, timeZone: 'UTC' });
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const RING = 2 * Math.PI * 40;
 
 export default {
@@ -29,6 +31,7 @@ export default {
   schemaVersion: 1,
   migrations: {},
   settings: null,
+  storesData: false, // everything comes from the vault, so Settings shows no backup section
 
   async init(ctx) {
     const { root, esc } = ctx;
@@ -47,22 +50,24 @@ export default {
       const trackOf = (n) => data.tracks.find((t) => t.id === n.track)?.title || '';
       const done = data.nodes.filter((n) => n.status === 'done').length;
       const total = data.nodes.length;
-      const dates = data.nodes.map((n) => n.completed).filter(Boolean);
-      const s = streak(dates);
+      const act = activity(data.nodes);
+      const s = weekly(act);
+      const today = sydneyDay();
       const next = byId.get(data.next);
       const avail = data.nodes.filter((n) => n.status === 'available').length;
-      const streakMsg = s.doneToday ? 'Session done today.'
-        : s.atRisk ? (s.restUsed ? 'Rest day used. Finish a session today to keep it.' : 'Finish a session today to keep it.')
-          : s.count > 0 ? 'No session yet today. Your rest day covers a skip.'
-            : 'No streak yet. Finish a session to start one.';
-      ctx.banner(s.atRisk ? `${s.count}-day streak at risk. ${streakMsg}` : '');
+      const goalTitle = s.left ? `${s.left} to go this week` : 'Weekly goal met';
+      const goalMsg = (s.run ? `${s.run} ${s.run === 1 ? 'week' : 'weeks'} in a row. ` : '') + `${done} of ${total} sessions done.`;
+      const due = dueList(data.nodes);
+      const recall = due.slice(0, 3);
+      const startPrompt = (n) => `Start learning session ${n.id}: ${n.title} (${trackOf(n)}). When I finish, use the learning-map skill to mark it done.`;
+      const recallPrompt = (list) => `Run a cold recall review of ${list.length === 1 ? 'this finished session' : 'these finished sessions, mixed together'}: ${list.map((n) => `${n.id} ${n.title}`).join('; ')}. Ask one question at a time and let me answer before you show anything. Then use the learning-map skill to log each one I recalled well.`;
+      const go = (prompt, label, cls = '') => `<a class="btn ${cls}" href="${esc(claude(prompt))}" target="_blank" rel="noopener">${esc(label)}${svg(IC.arrow)}</a>`;
 
-      const today = sydneyDay();
-      const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-      const doneDays = new Set(dates);
+      const week = Array.from({ length: 7 }, (_, i) => addDays(s.start, i));
+      const doneDays = new Set(act);
       const weekHtml = week.map((d) => {
         const on = doneDays.has(d);
-        return `<li class="day" data-on="${on}" data-today="${d === today}"><span class="dot">${on ? svg(IC.check) : ''}</span><span class="dl" aria-hidden="true">${esc(dow(d, 'narrow'))}</span><span class="sr-only">${esc(dow(d, 'long'))}${d === today ? ' (today)' : ''}: ${on ? 'session done' : 'no session'}</span></li>`;
+        return `<li class="day" data-on="${on}" data-today="${d === today}" data-future="${d > today}"><span class="dot">${on ? svg(IC.check) : ''}</span><span class="dl" aria-hidden="true">${esc(dow(d, 'narrow'))}</span><span class="sr-only">${esc(dow(d, 'long'))}${d === today ? ' (today)' : ''}: ${on ? 'session done' : d > today ? 'still to come' : 'no session'}</span></li>`;
       }).join('');
 
       // The lane holding the next session goes first, so the screen opens on live work, not a finished track.
@@ -85,25 +90,43 @@ export default {
       }).join('');
       const edgesHtml = L.edges.map((e) => `<g class="edge" data-state="${e.state}"><path d="${e.d}"/><path class="head" d="${e.head}"/></g>`).join('');
 
+      const step = (n) => `<li><button type="button" class="step" data-id="${esc(n.id)}" data-status="${n.status}"${next?.id === n.id ? ' data-next="true"' : ''}>
+          <span class="n-ic" data-status="${n.status}">${svg(STATE_ICON[n.status])}</span>
+          <span class="n-txt"><span class="step-t">${esc(n.title)}</span><span class="sub">${esc(detail(n))}${due.includes(n) ? '. Recall due' : ''}</span></span></button></li>`;
+      const pathHtml = tracks.map((t) => {
+        const mine = data.nodes.filter((n) => n.track === t.id).sort((a, b) => L.pos.get(a.id).level - L.pos.get(b.id).level);
+        const by = (st) => mine.filter((n) => n.status === st);
+        const old = by('done');
+        return `<section class="track" aria-label="${esc(t.title)}"><h3>${esc(t.title)}<span>${old.length} of ${mine.length} done</span></h3>
+          ${old.length ? `<details><summary>${svg(IC.check)}<span class="grow">${old.length} finished</span><span class="more" aria-hidden="true"></span></summary><ol class="steps">${old.map(step).join('')}</ol></details>` : ''}
+          <ol class="steps">${[...by('available'), ...by('locked')].map(step).join('')}</ol></section>`;
+      }).join('');
+
       root.innerHTML = `
         <section class="hero" aria-label="Progress">
           <div class="hero-top">
-            <div class="ring" role="progressbar" aria-label="Sessions done" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${done} of ${total} sessions done">
-              <svg viewBox="0 0 96 96" aria-hidden="true"><circle class="track" cx="48" cy="48" r="40"/><circle class="val" cx="48" cy="48" r="40" stroke-dasharray="${((done / total) * RING).toFixed(1)} ${RING.toFixed(1)}"/></svg>
-              <div class="ring-n" aria-hidden="true"><b>${done}</b><span>of ${total}</span></div>
+            <div class="ring" role="progressbar" aria-label="Sessions this week" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${Math.min(s.count, GOAL)}" aria-valuetext="${s.count} of ${GOAL} sessions this week">
+              <svg viewBox="0 0 96 96" aria-hidden="true"><circle class="track" cx="48" cy="48" r="40"/>${s.count ? `<circle class="val" cx="48" cy="48" r="40" stroke-dasharray="${(Math.min(1, s.count / GOAL) * RING).toFixed(1)} ${RING.toFixed(1)}"/>` : ''}</svg>
+              <div class="ring-n" aria-hidden="true"><b>${s.count}</b><span>of ${GOAL}</span></div>
             </div>
             <div class="grow">
-              <div class="streak-row"><span class="flame" data-live="${s.count > 0}">${svg(IC.flame)}</span><span class="streak-n">${s.count}-day streak</span></div>
-              <p class="streak-msg">${esc(streakMsg)}</p>
+              <div class="streak-row">${s.run ? `<span class="flame">${svg(IC.flame)}</span>` : ''}<span class="streak-n">${esc(goalTitle)}</span></div>
+              <p class="streak-msg">${esc(goalMsg)}</p>
             </div>
           </div>
-          <ul class="week" aria-label="Last 7 days">${weekHtml}</ul>
+          <ul class="week" aria-label="This week">${weekHtml}</ul>
         </section>
         ${next ? `<section class="next-card" aria-label="Next session">
             <div class="grow"><span class="eyebrow">Next up</span><span class="next-title">${esc(next.title)}</span><span class="next-sub">${esc(trackOf(next))}${avail > 1 ? `. ${avail - 1} more ready` : ''}</span></div>
-            <button type="button" class="btn" id="next">Open${svg(IC.arrow)}</button>
+            ${go(startPrompt(next), 'Start')}
           </section>` : '<section class="next-card done-all"><div class="grow"><span class="eyebrow">All clear</span><span class="next-title">Every session is done</span><span class="next-sub">Ask Claude to add more.</span></div></section>'}
-        <div class="graph-head"><h2>Session map</h2><span class="hint">Scroll sideways</span></div>
+        ${recall.length ? `<section class="next-card recall" aria-label="Recall due">
+            <div class="grow"><span class="eyebrow">Recall due</span><ul>${recall.map((n) => `<li>${esc(n.title)}<span class="next-sub">${esc(trackOf(n))}</span></li>`).join('')}</ul>${due.length > recall.length ? `<span class="next-sub">${due.length - recall.length} more after these</span>` : ''}</div>
+            ${go(recallPrompt(recall), 'Recall', 'tonal')}
+          </section>` : ''}
+        <div class="graph-head"><h2>Sessions</h2><div class="seg" role="group" aria-label="View"><button type="button" data-view="path" aria-pressed="true">Path</button><button type="button" data-view="map" aria-pressed="false">Map</button></div></div>
+        <div id="path">${pathHtml}</div>
+        <div id="graph" hidden>
         <div class="graph-scroll" role="region" tabindex="0" aria-label="Session map. Scroll sideways to see all sessions.">
           <div class="graph" style="width:${L.width}px;height:${L.height}px">
             ${lanesHtml}
@@ -116,29 +139,35 @@ export default {
           <li><span class="n-ic" data-status="available">${svg(IC.play)}</span>Ready to start</li>
           <li><span class="n-ic" data-status="locked">${svg(IC.lock)}</span>Locked until its prerequisites are done</li>
         </ul>
+        </div>
         <p class="map-foot">Map updated ${esc(fmt(data.generated))}</p>`;
 
       const scroller = root.querySelector('.graph-scroll');
-      const centre = (id, smooth) => {
+      const centre = (id) => {
         const p = L.pos.get(id); if (!p) return;
-        scroller.scrollTo({ left: Math.max(0, p.x + L.g.NW / 2 - scroller.clientWidth / 2), behavior: smooth && !calm() ? 'smooth' : 'auto' });
+        scroller.scrollTo({ left: Math.max(0, p.x + L.g.NW / 2 - scroller.clientWidth / 2) });
       };
-      if (next) centre(next.id, false);
-      else scroller.scrollLeft = scroller.scrollWidth;
+      root.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+        root.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        root.querySelector('#path').hidden = b.dataset.view !== 'path';
+        root.querySelector('#graph').hidden = b.dataset.view !== 'map';
+        if (b.dataset.view === 'map') { if (next) centre(next.id); else scroller.scrollLeft = scroller.scrollWidth; } // a hidden graph cannot scroll
+      }));
 
       const open = (id) => {
         const n = byId.get(id);
         const unlocks = data.nodes.filter((m) => m.prereqs.includes(n.id));
-        const prompt = `Start learning session: ${n.title} (${trackOf(n)}).`;
+        const prompt = n.status === 'done' ? recallPrompt([n]) : startPrompt(n);
         const body = document.createElement('div'); body.className = 'node-sheet';
         body.innerHTML = `
           <div class="chips-row"><span class="state-chip" data-status="${n.status}">${svg(STATE_ICON[n.status])}${STATE_WORD[n.status]}</span><span class="track-chip">${esc(trackOf(n))}</span></div>
-          ${n.status === 'available' && !n.planned ? '' : `<p class="lead">${esc(detail(n))}</p>`}
+          ${n.status === 'available' && !n.planned ? '' : `<p class="lead">${esc(detail(n))}${n.status === 'done' ? `. Recall ${dueDate(n) <= today ? 'due now' : 'due ' + fmt(dueDate(n))}` : ''}</p>`}
           ${n.prereqs.length ? `<h3>Needs</h3><ul class="rel">${n.prereqs.map((p) => { const q = byId.get(p); return `<li data-ok="${q.status === 'done'}">${svg(q.status === 'done' ? IC.check : IC.hourglass)}<span class="grow">${esc(q.title)}</span><span class="rel-s">${q.status === 'done' ? 'Done' : 'Not done'}</span></li>`; }).join('')}</ul>` : ''}
           ${unlocks.length ? `<h3>Opens up</h3><ul class="rel">${unlocks.map((m) => `<li>${svg(IC.arrow)}<span class="grow">${esc(m.title)}</span><span class="rel-s">${STATE_WORD[m.status]}</span></li>`).join('')}</ul>` : ''}
-          ${n.status === 'available' ? `<h3>Start it</h3><p class="muted">Paste this into Claude. It marks the session done when you finish.</p>
+          ${n.status !== 'locked' ? `<h3>${n.status === 'done' ? 'Recall it' : 'Start it'}</h3><p class="muted">Opens Claude with this filled in. Check it, then send.</p>
             <code class="prompt">${esc(prompt)}</code>
-            <button type="button" class="btn" id="copy">${svg(IC.copy)}<span>Copy prompt</span></button><p class="sr-only" role="status" id="copy-status"></p>` : ''}
+            ${go(prompt, n.status === 'done' ? 'Recall in Claude' : 'Start in Claude')}
+            <button type="button" class="btn tonal" id="copy">${svg(IC.copy)}<span>Copy prompt</span></button><p class="sr-only" role="status" id="copy-status"></p>` : ''}
           <div class="actions"><button type="button" class="btn text" id="close">Close</button></div>`;
         const dlg = ctx.sheet(body, { title: n.title });
         body.querySelector('#close').addEventListener('click', () => dlg.close());
@@ -148,8 +177,7 @@ export default {
           catch { label.textContent = 'Select the text above'; status.textContent = 'Could not copy. Select the prompt text and copy it.'; }
         });
       };
-      root.querySelectorAll('.node').forEach((b) => b.addEventListener('click', () => open(b.dataset.id)));
-      root.querySelector('#next')?.addEventListener('click', () => { centre(next.id, true); open(next.id); });
+      root.querySelectorAll('.node, .step').forEach((b) => b.addEventListener('click', () => open(b.dataset.id)));
     };
 
     const load = async () => {
@@ -167,6 +195,5 @@ export default {
       }
     };
     await load();
-    return { destroy() { ctx.banner(''); } };
   },
 };

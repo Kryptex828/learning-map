@@ -1,35 +1,43 @@
-// Streak rules. A Sydney day counts if at least one session was completed on it.
-// One rest day is forgiven in any rolling 7 days; a second miss inside that window breaks the streak.
-// Today without a session yet is pending, not a miss.
+// Weekly goal and recall schedule. Weeks run Monday to Sunday, by Sydney date.
+// A week counts when it reaches GOAL. The current week is pending until it does, so it never breaks a run.
 const TZ = 'Australia/Sydney';
 const DAY = 864e5;
+export const GOAL = 3; // sessions a week
+// Days until a finished session is due for recall: after the session, then after each good review. The last gap repeats.
+// shortcut: fixed gaps, the same for every session; replace with a real scheduler if reviews come due too early or late.
+export const GAPS = [3, 10, 30, 90];
 const ms = (ymd) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10));
 
 export const sydneyDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 export const addDays = (ymd, n) => new Date(ms(ymd) + n * DAY).toISOString().slice(0, 10);
+export const monday = (ymd) => addDays(ymd, -((new Date(ms(ymd)).getUTCDay() + 6) % 7));
 
-function run(set, oldest, today) {
-  const doneToday = set.has(today);
-  let count = 0;
-  let lastMiss = null;
-  for (let d = doneToday ? today : addDays(today, -1); d >= oldest; d = addDays(d, -1)) {
-    if (set.has(d)) count++;
-    else if (lastMiss === null || ms(lastMiss) - ms(d) >= 7 * DAY) lastMiss = d;
-    else break;
-  }
-  return { count, doneToday };
+// One entry per finished session, plus one per day with a review (reviewing three sessions in one sitting is one session).
+export const activity = (nodes) => [
+  ...nodes.map((n) => n.completed).filter(Boolean),
+  ...new Set(nodes.flatMap((n) => n.reviews || [])),
+];
+
+export function weekly(dates, today = sydneyDay()) {
+  const per = new Map();
+  for (const d of dates) if (d && d <= today) per.set(monday(d), (per.get(monday(d)) || 0) + 1); // ignore future dates
+  const start = monday(today);
+  const count = per.get(start) || 0;
+  let run = count >= GOAL ? 1 : 0;
+  for (let w = addDays(start, -7); (per.get(w) || 0) >= GOAL; w = addDays(w, -7)) run++;
+  return { start, count, run, left: Math.max(0, GOAL - count) };
 }
 
-// atRisk: no session yet today and skipping it would cost streak days (the rest day is already used).
-export function streak(dates, today = sydneyDay()) {
-  const set = new Set(dates.filter((d) => d && d <= today)); // ignore bad or future dates
-  const oldest = [...set].sort()[0];
-  if (!oldest) return { count: 0, doneToday: false, atRisk: false, restUsed: false };
-  const { count, doneToday } = run(set, oldest, today);
-  const live = !doneToday && count > 0;
-  return {
-    count, doneToday,
-    atRisk: live && run(set, oldest, addDays(today, 1)).count < count,
-    restUsed: live && !set.has(addDays(today, -1)),
-  };
+// The day a finished session is next due for recall, or null.
+export function dueDate(n) {
+  if (n.status !== 'done') return null;
+  const reviews = n.reviews || [];
+  return addDays(reviews.at(-1) || n.completed, GAPS[Math.min(reviews.length, GAPS.length - 1)]);
+}
+
+// Due sessions, longest overdue first, but a different track each time while there is one: mixed recall works better.
+export function dueList(nodes, today = sydneyDay()) {
+  const due = nodes.map((n) => ({ n, d: dueDate(n) })).filter((x) => x.d && x.d <= today).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).map((x) => x.n);
+  const first = due.filter((n, i) => due.findIndex((m) => m.track === n.track) === i);
+  return [...first, ...due.filter((n) => !first.includes(n))];
 }

@@ -2,7 +2,7 @@
 import { open, forModule, meta, persist, usage } from './core/store.js';
 import * as backup from './core/backup.js';
 
-export const APP = { name: 'app', version: '1.0.0', user: 'me' };
+export const APP = { name: 'app', version: '1.1.0', user: 'me' };
 const $ = (s) => document.querySelector(s);
 export const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
@@ -90,6 +90,7 @@ async function renderSettings(root, ctx) {
   const last = await meta.get('lastBackup', 0);
   const u = await usage();
   const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const hasData = mods.some((m) => m.storesData !== false);
   root.innerHTML = `
     <h2 class="section-title">Appearance</h2>
     <div class="list"><div class="list-item"><div class="grow"><div class="title" id="theme-l">Theme</div></div>
@@ -98,13 +99,13 @@ async function renderSettings(root, ctx) {
       </div></div>
       <label class="list-item switch"><span class="grow"><span class="title">Haptic feedback</span></span><input type="checkbox" id="haptics" ${prefs.haptics ? 'checked' : ''}></label></div>
     <div id="mod-settings"></div>
-    <h2 class="section-title">Data and backup</h2>
+    ${hasData ? `<h2 class="section-title">Data and backup</h2>
     <div class="list">
       <div class="list-item"><div class="grow"><div class="title">Last backup</div><div class="sub" id="last-backup">${last ? new Date(last).toLocaleDateString('en-AU') + (days > 14 ? ' (over 2 weeks ago)' : '') : 'Never. Export a backup now.'}</div></div></div>
       <button class="list-item tap" id="export" style="border:0;background:none;text-align:left;width:100%"><div class="grow"><div class="title">Export backup</div><div class="sub">Saves all data as one file</div></div></button>
       <button class="list-item tap" id="import" style="border:0;background:none;text-align:left;width:100%"><div class="grow"><div class="title">Import backup</div><div class="sub">Merges a backup file into this app</div></div></button>
       <div class="list-item"><div class="grow"><div class="title">Storage</div><div class="sub" id="persist-state">${u ? Math.round(u.used / 1024) + ' KB used' : 'Unknown'}</div></div></div>
-    </div>
+    </div>` : ''}
     <h2 class="section-title">About</h2>
     <div class="list"><div class="list-item"><div class="grow"><div class="title">${esc(APP.name)}</div><div class="sub">Version ${esc(APP.version)}</div></div></div></div>
     <input type="file" id="file" accept="application/json" hidden>`;
@@ -130,6 +131,7 @@ async function renderSettings(root, ctx) {
     holder.append(box);
   }
 
+  if (!hasData) return;
   $('#export').addEventListener('click', async () => {
     const r = await backup.exportFile(mods, APP.name, APP.user);
     if (r !== 'cancelled') { toast(r === 'shared' ? 'Backup shared' : 'Backup downloaded'); $('#last-backup').textContent = new Date().toLocaleDateString('en-AU'); }

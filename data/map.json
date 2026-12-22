@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "tracks": [
   {
    "id": "course",
@@ -26,6 +26,7 @@
    "prereqs": [],
    "planned": false,
    "completed": "2026-11-09",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -37,6 +38,7 @@
    ],
    "planned": false,
    "completed": "2026-11-10",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -48,6 +50,7 @@
    ],
    "planned": false,
    "completed": "2026-11-16",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -57,6 +60,7 @@
    "prereqs": [],
    "planned": false,
    "completed": "2026-11-23",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -68,6 +72,7 @@
    ],
    "planned": false,
    "completed": "2026-11-27",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -79,6 +84,7 @@
    ],
    "planned": false,
    "completed": "2026-11-29",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -90,6 +96,7 @@
    ],
    "planned": false,
    "completed": "2026-11-30",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -101,6 +108,7 @@
    ],
    "planned": false,
    "completed": "2026-12-01",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -112,6 +120,7 @@
    ],
    "planned": false,
    "completed": "2026-12-03",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -123,6 +132,7 @@
    ],
    "planned": false,
    "completed": "2026-12-07",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -134,33 +144,48 @@
    ],
    "planned": false,
    "completed": "2026-12-12",
+   "reviews": [],
+   "status": "done"
+  },
+  {
+   "id": "rm-s9c",
+   "title": "S9 Capstone, flap asymmetry",
+   "track": "rel",
+   "prereqs": [
+    "rm-s8d"
+   ],
+   "planned": false,
+   "completed": "2026-12-14",
+   "reviews": [],
    "status": "done"
   },
   {
    "id": "rm-s8",
-   "title": "S9 Markov, repairable items",
+   "title": "S10 Markov, repairable items",
    "track": "rel",
    "prereqs": [
     "rm-s7"
    ],
    "planned": false,
-   "completed": null,
-   "status": "available"
+   "completed": "2026-12-21",
+   "reviews": [],
+   "status": "done"
   },
   {
    "id": "rm-s9",
-   "title": "S10 Common cause",
+   "title": "S11 Common cause",
    "track": "rel",
    "prereqs": [
     "rm-s7"
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "available"
   },
   {
    "id": "rm-s10",
-   "title": "S11 Probability vs DAL",
+   "title": "S12 Probability vs DAL",
    "track": "rel",
    "prereqs": [
     "rm-s8",
@@ -168,17 +193,19 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
    "id": "rm-s11",
-   "title": "S12 End-to-end example",
+   "title": "S13 End-to-end example",
    "track": "rel",
    "prereqs": [
     "rm-s10"
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -188,6 +215,7 @@
    "prereqs": [],
    "planned": false,
    "completed": "2026-11-30",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -199,6 +227,7 @@
    ],
    "planned": false,
    "completed": "2026-11-30",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -210,6 +239,7 @@
    ],
    "planned": false,
    "completed": "2026-12-03",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -221,6 +251,7 @@
    ],
    "planned": false,
    "completed": "2026-12-07",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -232,6 +263,7 @@
    ],
    "planned": false,
    "completed": "2026-12-14",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -243,6 +275,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "available"
   },
   {
@@ -254,6 +287,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -265,6 +299,43 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s9",
+   "title": "S9 NPV, break-even and payback",
+   "track": "fin",
+   "prereqs": [
+    "fl-s8"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s10",
+   "title": "S10 Biases and traps",
+   "track": "fin",
+   "prereqs": [
+    "fl-s9"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s11",
+   "title": "S11 How super works",
+   "track": "fin",
+   "prereqs": [
+    "fl-s10"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -274,6 +345,7 @@
    "prereqs": [],
    "planned": false,
    "completed": "2026-12-21",
+   "reviews": [],
    "status": "done"
   },
   {
@@ -285,6 +357,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "available"
   },
   {
@@ -296,6 +369,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -307,6 +381,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -318,6 +393,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -329,6 +405,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -340,6 +417,7 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   },
   {
@@ -351,8 +429,9 @@
    ],
    "planned": false,
    "completed": null,
+   "reviews": [],
    "status": "locked"
   }
  ],
- "next": "rm-s8"
+ "next": "fl-s6"
 }
