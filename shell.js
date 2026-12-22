@@ -2,7 +2,7 @@
 import { open, forModule, meta, persist, usage } from './core/store.js';
 import * as backup from './core/backup.js';
 
-export const APP = { name: 'app', version: '1.5.0', user: 'me' };
+export const APP = { name: 'app', version: '1.6.0', user: 'me' };
 const $ = (s) => document.querySelector(s);
 export const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
@@ -159,8 +159,10 @@ function renderNav(current) {
   $('#nav').innerHTML = items.map((i) => `<a href="${i.route}" ${current === i.route ? 'aria-current="page"' : ''}><span class="pill">${icon(i.icon)}</span>${esc(i.title)}</a>`).join('');
 }
 
+const places = new Map(); let here = ''; // where each screen was scrolled to
 async function route() {
-  const hash = location.hash || mods[0]?.route || '#/settings';
+  places.set(here, scrollY);
+  const hash = here = location.hash || mods[0]?.route || '#/settings';
   const [, top, ...sub] = hash.split('/');
   const topRoute = '#/' + (top || '');
   const mod = mods.find((m) => m.route === topRoute);
@@ -182,7 +184,7 @@ async function route() {
     catch (e) { root.innerHTML = `<div class="error-box" role="alert">${icon(ICONS.error)}<h2>This screen could not load</h2><p>${esc(e.message)}</p><button class="btn tonal" id="retry">Try again</button></div>`; $('#retry').onclick = route; }
   } else { location.replace(mods[0].route); return; }
   root.focus({ preventScroll: true });
-  scrollTo(0, 0);
+  if (here === hash) scrollTo(0, places.get(hash) || 0);
 }
 
 /* ---------- updates and install ---------- */
@@ -209,6 +211,7 @@ export async function boot({ name, version, user } = {}) {
   prefs = { ...prefs, ...(await meta.get('prefs', {})) };
   applyTheme();
   $('#back').addEventListener('click', () => history.back());
+  history.scrollRestoration = 'manual';
   addEventListener('hashchange', route);
   await route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

@@ -1,13 +1,13 @@
 // Offline shell. Bump CACHE_VERSION on every release and list every file the app needs offline.
 // shortcut: cache-first for the shell, so a new release shows only after the user taps Restart; fine for personal apps.
 // data/map.json is network-first so a new export shows on the next open, with the last copy as the offline fallback.
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE = 'shell-' + CACHE_VERSION;
 const PRECACHE = [
   './', 'index.html', 'shell.js', 'registry.json', 'manifest.webmanifest',
   'styles/tokens.css', 'styles/components.css', 'styles/map.css',
   'core/store.js', 'core/backup.js', 'core/form.js',
-  'modules/map/home.js', 'modules/map/module.js', 'modules/map/common.js', 'modules/map/streak.js', 'modules/map/layout.js', 'modules/map/panzoom.js',
+  'modules/map/home.js', 'modules/map/module.js', 'modules/map/common.js', 'modules/map/art.js', 'fonts/Figtree.ttf', 'modules/map/streak.js', 'modules/map/layout.js', 'modules/map/panzoom.js',
   'data/map.json',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];

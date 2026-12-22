@@ -1,38 +1,42 @@
-/* Design tokens. Values: Material 3 scales (see ui-foundations-tokens). Palette: train map at night (dark) and on paper (light).
+/* Design tokens. Values: Material 3 scales (see ui-foundations-tokens). Palette: neutral black and white, so the cover art brings the colour.
    Change colours here only. Uses light-dark(): needs Chrome 123+ (shortcut: no fallback, add one if an old WebView matters). */
 @layer reset, tokens, base, components, module;
+
+@font-face { font-family: Figtree; src: url('../fonts/Figtree.ttf') format('truetype'); font-weight: 300 900; font-display: swap; } /* SIL Open Font License 1.1, notice kept in the file */
 
 @layer tokens {
   :root {
     /* colour roles */
-    --c-bg:            light-dark(#F3F5F8, #0E1420);
-    --c-surface:       light-dark(#FFFFFF, #182133);
-    --c-surface-2:     light-dark(#E5EAF1, #222D43); /* tonal container */
-    --c-outline:       light-dark(#6B788A, #73839B); /* control borders, 3:1 on bg */
-    --c-divider:       light-dark(#D3DAE4, #29354A);
-    --c-text:          light-dark(#131C2B, #F1F4F8);
-    --c-text-2:        light-dark(#4A5768, #A5B1C2);
-    --c-accent:        light-dark(#16233A, #F1F4F8); /* buttons and focus: plain ink, so colour only ever means a course */
-    --c-on-accent:     light-dark(#FFFFFF, #0E1420);
-    --c-accent-tonal:  light-dark(#DBE2EC, #2B3852);
-    --c-on-accent-tonal: light-dark(#16233A, #F1F4F8);
+    --c-bg:            light-dark(#FFFFFF, #0B0B0C);
+    --c-surface:       light-dark(#F4F4F6, #1C1C1F);
+    --c-surface-2:     light-dark(#E8E8EC, #2B2B30); /* tonal container */
+    --c-outline:       light-dark(#7C7C84, #85858E); /* control borders, 3:1 on bg */
+    --c-divider:       light-dark(#E2E2E7, #303036);
+    --c-text:          light-dark(#111113, #F7F7F8);
+    --c-text-2:        light-dark(#5C5C64, #A9A9B2);
+    --c-accent:        light-dark(#111113, #F7F7F8); /* buttons and focus: plain ink, so colour only ever means a course */
+    --c-on-accent:     light-dark(#FFFFFF, #111113);
+    --c-accent-tonal:  light-dark(#E8E8EC, #2B2B30);
+    --c-on-accent-tonal: light-dark(#111113, #F7F7F8);
     --c-error:         light-dark(#B3261E, #FF8A80);
     --c-on-error:      light-dark(#FFFFFF, #2B0000);
     --c-success:       light-dark(#1B7F4B, #6FD6A0);
     --c-warning-bg:    light-dark(#FFF1D6, #3A2C10);
     --c-warning-text:  light-dark(#6B4200, #F6CF83);
     /* one line colour per course, in the order of tracks in map.json. 4.5:1 on bg and surface */
-    --c-line-0: light-dark(#B0381B, #FF8E70); /* coral */
-    --c-line-1: light-dark(#0B736E, #5FD3C6); /* teal */
-    --c-line-2: light-dark(#875500, #F5BC4E); /* amber */
-    --c-line-3: light-dark(#6545BF, #B9A2F7); /* violet */
-    --c-line-4: light-dark(#1F5FBF, #7FB4FF); /* blue */
-    --c-line-5: light-dark(#A92867, #F49AC1); /* pink */
-    --c-on-line: light-dark(#FFFFFF, #0E1420);
+    --c-line-0: light-dark(#B8350F, #FF8A6B); /* coral */
+    --c-line-1: light-dark(#0B6B5A, #5FCFB4); /* teal */
+    --c-line-2: light-dark(#875700, #F5B940); /* amber */
+    --c-line-3: light-dark(#5738CC, #B8A5FF); /* violet */
+    --c-line-4: light-dark(#1D5BB8, #82B4FF); /* blue */
+    --c-line-5: light-dark(#B02A66, #F58BB5); /* pink */
+    /* the same courses as a dark ground for white text, in both themes */
+    --c-deep-0: #7A1F0A; --c-deep-1: #06382F; --c-deep-2: #4A2300; --c-deep-3: #2A1680; --c-deep-4: #0B2F66; --c-deep-5: #651235;
+    --c-on-line: light-dark(#FFFFFF, #111113);
     --c-scrim:         rgb(0 0 0 / .48);
-    --c-focus:         light-dark(#16233A, #F1F4F8);
-    --c-inverse-bg:    light-dark(#16233A, #F1F4F8);
-    --c-inverse-text:  light-dark(#F3F5F8, #0E1420);
+    --c-focus:         light-dark(#111113, #F7F7F8);
+    --c-inverse-bg:    light-dark(#1C1C1F, #F4F4F6);
+    --c-inverse-text:  light-dark(#F7F7F8, #111113);
 
     /* spacing, 4 px base */
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
@@ -62,17 +66,17 @@
     --dur-medium1: 250ms; --dur-medium2: 300ms; --dur-medium4: 400ms;
 
     /* type: size / line-height in rem at 16 px root, so user font size scales everything */
-    --font: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --t-headline-s: 400 1.5rem/2rem var(--font);
-    --t-title-l:    400 1.375rem/1.75rem var(--font);
-    --t-title-m:    500 1rem/1.5rem var(--font);
-    --t-title-s:    500 .875rem/1.25rem var(--font);
-    --t-body-l:     400 1rem/1.5rem var(--font);
-    --t-body-m:     400 .875rem/1.25rem var(--font);
-    --t-body-s:     400 .75rem/1rem var(--font);
-    --t-label-l:    500 .875rem/1.25rem var(--font);
-    --t-label-m:    500 .75rem/1rem var(--font);
-    --t-display:    700 2.5rem/1 var(--font);
+    --font: Figtree, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --t-headline-s: 700 1.625rem/2rem var(--font);
+    --t-title-l:    700 1.375rem/1.75rem var(--font);
+    --t-title-m:    600 1rem/1.375rem var(--font);
+    --t-title-s:    600 .9375rem/1.25rem var(--font);
+    --t-body-l:     400 1rem/1.375rem var(--font);
+    --t-body-m:     400 .875rem/1.1875rem var(--font);
+    --t-body-s:     400 .8125rem/1.0625rem var(--font);
+    --t-label-l:    600 .9375rem/1.25rem var(--font);
+    --t-label-m:    600 .75rem/1rem var(--font);
+    --t-display:    700 2.125rem/2.5rem var(--font);
   }
   /* dark-first: dark unless the phone asks for light */
   :root { color-scheme: dark; }

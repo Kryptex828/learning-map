@@ -34,7 +34,7 @@ export function attach(el, canvas, size, { foot = () => 0, head = () => 0, onCha
   const vp = () => ({ w: el.clientWidth, h: el.clientHeight });
   const minS = () => fit(vp(), size, foot()).s * 0.8;
   const set = (next, glide = false) => {
-    v = bound(next, vp(), size); atFit = false;
+    v = bound(next, { w: vp().w, h: vp().h - foot() }, size); atFit = false; // the free area above the panel
     canvas.classList.toggle('glide', glide);
     canvas.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.s})`;
     onChange(v);

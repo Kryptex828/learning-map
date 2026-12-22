@@ -14,17 +14,16 @@ export default {
     await load(ctx, this.route, (data) => {
       leave(); // redrawn with newer data: keep the place
       const M = model(data, ctx);
-      const { byId, next, trackOf, related, open } = M;
+      const { byId, next, trackOf, related, open, name } = M;
       const short = (n) => (n.status === 'done' ? `Done ${fmt(n.completed, false)}` : n.status === 'locked' ? 'Locked' : n === next ? 'Ready, next up' : n.planned ? 'Ready, no notes' : 'Ready');
-      const code = (n) => n.title.match(/^(M\d+ )?S\d+/)?.[0] || n.title.slice(0, 5); // all that fits beside a stop when zoomed out
 
       const k = Math.min(2, Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16));
       const L = layout(data, k);
       const nodesHtml = data.tracks.flatMap((t) => data.nodes.filter((n) => n.track === t.id)).map((n) => {
         const p = L.pos.get(n.id);
-        return `<button type="button" class="node" data-id="${esc(n.id)}" data-status="${n.status}"${n === next ? ' data-next="true"' : ''} style="left:${p.x}px;top:${p.y}px;width:${L.g.NW}px;height:${L.g.NH}px;${M.line(n.track)}" aria-label="${esc(n.title)}. ${esc(M.detail(n))}.${n === next ? ' Next up.' : ''}">
-          ${stop(n.status)}<span class="code" aria-hidden="true">${esc(code(n))}</span>
-          <span class="n-txt"><span class="title">${esc(n.title)}</span><span class="sub">${esc(short(n))}</span></span></button>`;
+        return `<button type="button" class="node" data-id="${esc(n.id)}" data-status="${n.status}"${n === next ? ' data-next="true"' : ''} style="left:${p.x}px;top:${p.y}px;width:${L.g.NW}px;height:${L.g.NH}px;${M.line(n.track)}" aria-label="${esc(name(n))}. ${esc(M.detail(n))}.${n === next ? ' Next up.' : ''}">
+          ${stop(n.status)}${n.status === 'locked' ? '' : `<span class="thumb">${M.cover(n)}</span>`}<span class="code" aria-hidden="true">${esc(M.code(n))}</span>
+          <span class="n-txt"><span class="title">${esc(name(n))}</span><span class="sub">${esc(short(n))}</span></span></button>`;
       }).join('');
       const lanesHtml = L.lanes.map((l) => {
         const mine = data.nodes.filter((n) => n.track === l.id);
@@ -53,7 +52,7 @@ export default {
       const laneNames = root.querySelectorAll('.lane-name');
       let far = null; let lastS = 0;
       const pz = attach(root.querySelector('.viewport'), graph, { w: L.width, h: L.height }, {
-        foot: () => info.offsetHeight + 8,
+        foot: () => root.querySelector('.viewport').clientHeight - info.offsetTop + 8, // the panel, and the tab bar under it
         head: () => Math.max(...[...laneNames].map((el) => el.offsetHeight)),
         onChange: (v) => {
           if (v.s !== lastS) { lastS = v.s; graph.style.setProperty('--inv', 1 / v.s); }
@@ -64,7 +63,7 @@ export default {
         },
       });
       const boxOf = (id) => { const p = L.pos.get(id); return { x: p.x, y: p.y, w: L.g.NW, h: L.g.NH }; };
-      const hop = (n, why = '') => `<li style="${M.line(n.track)}"><button type="button" class="hop" data-hop="${esc(n.id)}">${stop(n.status)}<span class="grow">${esc(n.title)}<span class="sr-only">. ${STATE_WORD[n.status]}. Show on the map</span>${why ? `<span class="sub">${esc(trackOf(n))}. ${esc(why)}</span>` : ''}</span></button></li>`;
+      const hop = (n, why = '') => `<li style="${M.line(n.track)}"><button type="button" class="hop" data-hop="${esc(n.id)}">${stop(n.status)}<span class="grow">${esc(name(n))}<span class="sr-only">. ${STATE_WORD[n.status]}. Show on the map</span>${why ? `<span class="sub">${esc(trackOf(n))}. ${esc(why)}</span>` : ''}</span></button></li>`;
       let selected = null;
       const select = (id) => {
         selected = id;
@@ -92,7 +91,7 @@ export default {
         const needs = n.prereqs.map((p) => byId.get(p));
         const opens = M.opens(n);
         const col = (title, list, none) => `<div><h3>${title}</h3>${list.length ? `<ul>${list.map((m) => hop(m)).join('')}</ul>` : `<p class="none">${none}</p>`}</div>`;
-        info.innerHTML = `<div class="info-top"><div class="grow"><p class="info-t">${esc(n.title)}</p><p class="sub">${esc(trackOf(n))}. ${STATE_WORD[n.status]}. ${c.before.size} before it, ${c.after.size} after.</p></div>
+        info.innerHTML = `<div class="info-top"><div class="grow"><p class="info-t">${esc(name(n))}</p><p class="sub">${esc(trackOf(n))}. ${STATE_WORD[n.status]}. ${c.before.size} before it, ${c.after.size} after.</p></div>
             <button type="button" class="btn tonal" id="details">Details</button><button type="button" class="icon-btn" id="clear" aria-label="Clear selection">${svg(IC.close)}</button></div>
           <div class="links">${col('Needs', needs, 'Nothing. It starts here.')}${col('Opens up', opens, 'Nothing yet.')}</div>
           ${rel.length ? `<div class="links"><div><h3>Related in other courses</h3><ul>${rel.map((r) => hop(r.n, r.why)).join('')}</ul></div></div>` : ''}`;

@@ -51,12 +51,13 @@ t('load: only the open tab draws, even when the other one finishes first', drawn
 // ---- colour contrast of token pairs, both schemes
 const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+document.documentElement.style.setProperty('--c-white', '#fff');
 const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden'; document.body.append(probe);
 const rgbOf = (v) => { probe.style.color = `var(${v})`; const c = getComputedStyle(probe).color; const n = c.match(/[\d.]+/g).map(Number); return n.slice(0, 3); };
 const pairs = [['--c-text', '--c-bg', 4.5], ['--c-text-2', '--c-bg', 4.5], ['--c-text-2', '--c-surface', 4.5], ['--c-accent', '--c-bg', 4.5], ['--c-on-accent', '--c-accent', 4.5],
   ['--c-on-accent-tonal', '--c-accent-tonal', 4.5], ['--c-error', '--c-bg', 4.5], ['--c-error', '--c-surface', 4.5], ['--c-on-error', '--c-error', 4.5], ['--c-outline', '--c-bg', 3], ['--c-outline', '--c-surface', 3],
   ['--c-focus', '--c-bg', 3], ['--c-inverse-text', '--c-inverse-bg', 4.5], ['--c-warning-text', '--c-warning-bg', 4.5], ['--c-success', '--c-surface', 4.5], ['--c-text', '--c-surface-2', 4.5], ['--c-text-2', '--c-surface-2', 4.5],
-  ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[`--c-line-${i}`, '--c-bg', 4.5], [`--c-line-${i}`, '--c-surface', 4.5], ['--c-on-line', `--c-line-${i}`, 4.5]])];
+  ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[`--c-line-${i}`, '--c-bg', 4.5], [`--c-line-${i}`, '--c-surface', 4.5], ['--c-on-line', `--c-line-${i}`, 4.5], ['--c-white', `--c-deep-${i}`, 7]])];
 for (const scheme of ['light', 'dark']) {
   document.documentElement.dataset.theme = scheme;
   for (const [fg, bg, min] of pairs) { const r = ratio(rgbOf(fg), rgbOf(bg)); t(`contrast ${scheme} ${fg} on ${bg} >= ${min}`, r >= min, r.toFixed(2)); }
@@ -75,19 +76,28 @@ const next = data.nodes.find((n) => n.id === data.next);
 const st = await import('./modules/map/streak.js');
 const due = st.dueList(data.nodes);
 const links = [...d().querySelectorAll('.next a, .recall a')].map((a) => new URL(a.href));
-t('home: next card names an available node and its Start link opens Claude with the prompt', !next || (d().querySelector('.next-title')?.textContent === next.title && next.status === 'available' && links[0]?.origin === 'https://claude.ai' && links[0].pathname === '/code/new' && links[0].searchParams.get('q').includes(next.id) && !!links[0].searchParams.get('repo')));
-t('home: recall card lists up to 3 due sessions and its link names them', due.length ? d().querySelectorAll('.recall li').length === Math.min(3, due.length) && due.slice(0, 3).every((n) => links.at(-1).searchParams.get('q').includes(n.id + ' ' + n.title)) : !d().querySelector('.recall'));
+t('home: next card names an available node and its Start link opens Claude with the prompt', !next || (d().querySelector('.card')?.dataset.id === next.id && next.title.endsWith(d().querySelector('.card-name').textContent) && next.status === 'available' && links[0]?.origin === 'https://claude.ai' && links[0].pathname === '/code/new' && links[0].searchParams.get('q').includes(next.id) && !!links[0].searchParams.get('repo')));
+t('home: recall card lists up to 3 due sessions and its link names them', due.length ? d().querySelectorAll('.recall li').length === Math.min(3, due.length) && due.slice(0, 3).every((n) => links.some((u) => /this finished session/.test(u.searchParams.get('q')) && u.searchParams.get('q').includes(n.id + ' '))) && due.slice(0, 3).every((n) => links.at(-1).searchParams.get('q').includes(n.id + ' ' + n.title)) : !d().querySelector('.recall'));
 const wk = st.weekly(st.activity(data.nodes));
 t('home: weekly goal and Monday to Sunday strip shown', d().querySelector('[role=progressbar]')?.getAttribute('aria-valuetext') === `${wk.count} of ${st.GOAL} sessions this week` && d().querySelectorAll('.week .day').length === 7 && d().querySelectorAll('.week .day[data-today="true"]').length === 1);
 t('home: a day with several sessions shows how many', [...d().querySelectorAll('.week .day')].every((x, i) => { const n = st.activity(data.nodes).filter((y) => y === st.addDays(wk.start, i)).length; return x.querySelector('.dot').textContent === (n > 1 ? String(n) : '') && (x.dataset.on === 'true') === n > 0; }));
-t('home: one closed line per course, with a stop per session, and a step per session inside', d().querySelectorAll('.track').length === data.tracks.length && !d().querySelector('.track[open]') && data.tracks.every((x) => d().querySelectorAll(`.track[data-track="${x.id}"] .strip i`).length === data.nodes.filter((n) => n.track === x.id).length) && d().querySelectorAll('.step').length === data.nodes.length);
-t('home: each course has its own line colour', new Set([...d().querySelectorAll('.track')].map((x) => fr.contentWindow.getComputedStyle(x).getPropertyValue('--line'))).size === data.tracks.length);
-d().querySelector('.step[data-status="available"]').click(); await sleep(400);
-t('home: tapping a step opens its sheet with a Claude link', !!d().querySelector('dialog.sheet a[href^="https://claude.ai/code/new"]')); d().querySelector('dialog.sheet')?.close(); await sleep(300);
-const smallOn = () => [...d().querySelectorAll('.nav a, button, summary, .btn, .icon-btn')].filter((el) => !el.closest('[hidden]') && el.offsetParent && (el.getBoundingClientRect().height < 47.5 || el.getBoundingClientRect().width < 47.5)).map((el) => el.outerHTML.slice(0, 60));
-d().querySelectorAll('details').forEach((x) => (x.open = true)); await sleep(50);
+t('home: one tile per course, each in its own colour', d().querySelectorAll('.tile').length === data.tracks.length && new Set([...d().querySelectorAll('.tile')].map((x) => fr.contentWindow.getComputedStyle(x).getPropertyValue('--line'))).size === data.tracks.length);
+const { art } = await import('./modules/map/art.js');
+t('art: every session in a course has its own cover', data.tracks.every((x) => { const all = data.nodes.filter((n) => n.track === x.id); return new Set(all.map((_, i) => art(x.id, 0, i, all.length))).size === all.length; }));
+t('home: every ready session has a card', d().querySelectorAll('.card').length === data.nodes.filter((n) => n.status === 'available').length);
+t('home: no vault codes in what people read', !/\bS\d+ /.test(d().querySelector('.home').textContent));
+d().querySelector('.card-open').click(); await sleep(400);
+t('home: tapping a card opens its sheet with a Claude link', !!d().querySelector('dialog.sheet a[href^="https://claude.ai/code/new"]')); d().querySelector('dialog.sheet')?.close(); await sleep(300);
+const smallOn = () => [...d().querySelectorAll('.nav a, button, summary, .btn, .icon-btn, a.pill')].filter((el) => !el.closest('[hidden]') && el.offsetParent && (el.getBoundingClientRect().height < 47.5 || el.getBoundingClientRect().width < 47.5)).map((el) => el.outerHTML.slice(0, 60));
 t('home: touch targets >= 48 px and no overflow', smallOn().length === 0 && d().documentElement.scrollWidth <= 360, smallOn().join(' | '));
-const doneLinks = async (id) => { d().querySelector(`.step[data-id="${id}"]`).click(); await sleep(300); const x = d().querySelector('dialog.sheet'); const q = [...x.querySelectorAll('a')].map((a) => new URL(a.href).searchParams.get('q')).filter((v) => /already finished/.test(v)); x.close(); await sleep(300); return q; };
+const doneLinks = async (id) => { await tab('home/' + data.nodes.find((n) => n.id === id).track, '.course'); d().querySelector(`.step[data-id="${id}"]`).click(); await sleep(300); const x = d().querySelector('dialog.sheet'); const q = [...x.querySelectorAll('a')].map((a) => new URL(a.href).searchParams.get('q')).filter((v) => /already finished/.test(v)); x.close(); await sleep(300); return q; };
+for (const x of data.tracks) {
+  await tab('home', '.home'); d().querySelector(`.tile[data-track="${x.id}"]`).click(); await until(() => d().querySelector('.course')); d().querySelectorAll('details').forEach((y) => (y.open = true)); await sleep(50);
+  const mine = data.nodes.filter((n) => n.track === x.id);
+  t(`course ${x.id}: the tile opens it with every session in order, a state in words, and Start on ready ones`, [...d().querySelectorAll('.step')].map((b) => b.dataset.id).join() === mine.map((n) => n.id).join() && [...d().querySelectorAll('.step .sub')].every((b) => /done|ready|locked|needs|notes/.test(b.textContent)) && d().querySelectorAll('a.pill').length === mine.filter((n) => n.status === 'available').length);
+  t(`course ${x.id}: touch targets >= 48 px, no overflow`, smallOn().length === 0 && d().documentElement.scrollWidth <= 360, smallOn().join(' | '));
+}
+d().querySelector('#back').click(); await until(() => d().querySelector('.home')); t('course: Back returns Home', !!d().querySelector('.home') && fr.contentWindow.location.hash === '#/home');
 const ready = data.nodes.find((n) => n.status === 'available'); const old = data.nodes.find((n) => n.status === 'done');
 if (ready) t('sheet: a ready session has a Mark done link naming it', (await doneLinks(ready.id)).filter((q) => q.includes(ready.id + ':')).length === 1);
 if (old) t('sheet: a finished session has no Mark done link', (await doneLinks(old.id)).length === 0);
@@ -105,7 +115,7 @@ const settle = () => sleep(400);
 await settle();
 t('map: opens with every session on screen, fills the screen, page does not scroll', nodes.every((b) => inside(b, vpEl)) && vpEl.clientHeight > 400 && d().documentElement.scrollHeight <= W.innerHeight + 1, `h=${vpEl.clientHeight} doc=${d().documentElement.scrollHeight} s=${at().s}`);
 t('map: zoomed out, cards show a session number and an icon that fit', graph.hasAttribute('data-far') && nodes.every((b) => b.querySelector('.code').offsetWidth && b.scrollWidth <= b.clientWidth + 10), nodes.filter((b) => b.scrollWidth > b.clientWidth + 10).map((b) => b.dataset.id).join());
-t('map: course names fit above their first card', [...d().querySelectorAll('.lane-name')].every((x) => x.offsetHeight <= 184 && x.scrollWidth <= x.clientWidth + 1), [...d().querySelectorAll('.lane-name')].map((x) => `${x.offsetHeight}/${x.scrollWidth}>${x.clientWidth}`).join());
+t('map: course names fit above their first card', [...d().querySelectorAll('.lane-name')].every((x) => x.offsetHeight <= 196 && x.scrollWidth <= x.clientWidth + 1), [...d().querySelectorAll('.lane-name')].map((x) => `${x.offsetHeight}/${x.scrollWidth}>${x.clientWidth}`).join());
 const ptr = (el, type, id, x, y) => el.dispatchEvent(new W.PointerEvent(type, { pointerId: id, clientX: x, clientY: y, bubbles: true, cancelable: true, button: type === 'pointermove' ? -1 : 0, pointerType: 'touch' }));
 const box0 = vpEl.getBoundingClientRect(); const cx = box0.left + 150; const cy = box0.top + 200;
 d().querySelector('[data-zoom="in"]').click(); d().querySelector('[data-zoom="in"]').click(); d().querySelector('[data-zoom="in"]').click(); await settle();
@@ -128,7 +138,7 @@ const ch = chain(data.nodes, mid.id); const want = new Set([mid.id, ...ch.before
 t('map: tapping a card lights up its whole chain and dims the rest', data.nodes.every((n) => card(n.id).hasAttribute('data-on') === want.has(n.id)) && graph.hasAttribute('data-picked'));
 const info = d().querySelector('.info');
 const hops = [...info.querySelectorAll('[data-hop]')].map((b) => b.dataset.hop);
-t('map: the panel lists what it needs and what it opens up', info.textContent.includes(mid.title) && hops.join() === [...mid.prereqs, ...data.nodes.filter((n) => n.prereqs.includes(mid.id)).map((n) => n.id), ...(data.links || []).filter((l) => l.a === mid.id || l.b === mid.id).map((l) => (l.a === mid.id ? l.b : l.a))].join(), hops.join());
+t('map: the panel lists what it needs and what it opens up', mid.title.endsWith(info.querySelector('.info-t').textContent) && hops.join() === [...mid.prereqs, ...data.nodes.filter((n) => n.prereqs.includes(mid.id)).map((n) => n.id), ...(data.links || []).filter((l) => l.a === mid.id || l.b === mid.id).map((l) => (l.a === mid.id ? l.b : l.a))].join(), hops.join());
 const clear = () => { const a = d().querySelector('.node[aria-current]').getBoundingClientRect(); const b = vpEl.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= info.getBoundingClientRect().top; };
 t('map: the picked card is not hidden by the panel', clear());
 t('map: panel touch targets >= 48 px', smallOn().filter((x) => !x.includes('class="node"')).length === 0, smallOn().join(' | '));
@@ -169,14 +179,16 @@ t(`touch targets >= 48 px (${tgt.length} checked)`, small.length === 0, small.jo
 t('no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
 vpEl.dispatchEvent(new W.KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true })); await settle();
 const left = { ...at(), id: d().querySelector('.node[aria-current]')?.dataset.id };
-await tab('home', '.home'); t('home: courses left open stay open after a visit to the map', d().querySelectorAll('.track[open]').length === data.tracks.length);
+await tab('home', '.home'); W.scrollTo(0, 300); await tab('settings', '#haptics'); await tab('home', '.home'); t('home: comes back scrolled where you left it', Math.abs(W.scrollY - 300) < 2, String(W.scrollY));
 await tab('map', '.node');
 const q = new W.DOMMatrix(W.getComputedStyle(d().querySelector('.graph')).transform);
 t('map: comes back where you left it', Math.abs(q.a - left.s) < 0.001 && Math.abs(q.e - left.x) < 1 && Math.abs(q.f - left.y) < 1 && d().querySelector('.node[aria-current]')?.dataset.id === left.id, JSON.stringify([left, q.a, q.e, q.f]));
 d().documentElement.style.fontSize = '200%';
-await tab('home', '.home'); d().querySelectorAll('details').forEach((x) => (x.open = true)); await sleep(50);
-t('200% text: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
-t('200% text: home fits at 360 px', [...d().querySelectorAll('.step, .next, .recall, .track > summary, .top-bar')].filter((b) => b.offsetParent).every((b) => b.scrollWidth <= b.clientWidth + 1));
+await tab('home', '.home'); t('200% text: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
+const fits = () => [...d().querySelectorAll('.row-open, .rows > li, .card, .recall, .tile, .top-bar')].filter((b) => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map((b) => b.className + ' ' + b.textContent.slice(0, 30));
+t('200% text: home fits at 360 px', fits().length === 0, fits().join(' | '));
+await tab('home/' + data.tracks[1].id, '.course'); d().querySelectorAll('details').forEach((x) => (x.open = true)); await sleep(50);
+t('200% text: a course page fits at 360 px', fits().length === 0 && d().documentElement.scrollWidth <= 360, fits().join(' | '));
 await tab('map', '.node');
 t('200% text: node text stays inside its card', [...d().querySelectorAll('.node')].every((b) => b.querySelector('.n-txt').getBoundingClientRect().height <= b.clientHeight));
 d().documentElement.style.fontSize = '';

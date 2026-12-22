@@ -1,6 +1,6 @@
 // Graph layout: one column per track, one row per dependency level (top to bottom), branches side by side.
 // Tall rather than wide, so the whole map fits a phone screen. Pure function of map.json, testable without a browser (layout.test.mjs).
-export const BASE = { NW: 160, NH: 72, GX: 8, GY: 32, LANE_TOP: 184, LANE_PAD: 8, LANE_GAP: 8, SX: 24 }; // SX: middle of the stop, from the left of its box
+export const BASE = { NW: 176, NH: 72, GX: 8, GY: 32, LANE_TOP: 196, LANE_PAD: 8, LANE_GAP: 8, SX: 30 }; // SX: middle of the stop, from the left of its box
 export const G = BASE;
 
 // k scales every size with the user's font size (1 = 16 px root), so bigger text still fits inside each node.
