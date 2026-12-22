@@ -2,7 +2,7 @@
 import { open, forModule, meta, persist, usage } from './core/store.js';
 import * as backup from './core/backup.js';
 
-export const APP = { name: 'app', version: '1.2.0', user: 'me' };
+export const APP = { name: 'app', version: '1.3.0', user: 'me' };
 const $ = (s) => document.querySelector(s);
 export const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {

@@ -66,6 +66,7 @@ export default {
       const due = dueList(data.nodes);
       const recall = due.slice(0, 3);
       const startPrompt = (n) => `Start learning session ${n.id}: ${n.title} (${trackOf(n)}). When I finish, use the learning-map skill to mark it done.`;
+      const donePrompt = (n) => `I already finished learning session ${n.id}: ${n.title} (${trackOf(n)}), but it was not logged. Ask me what date I finished it, then use the learning-map skill to mark it done.`;
       const recallPrompt = (list) => `Run a cold recall review of ${list.length === 1 ? 'this finished session' : 'these finished sessions, mixed together'}: ${list.map((n) => `${n.id} ${n.title}`).join('; ')}. Ask one question at a time and let me answer before you show anything. Then use the learning-map skill to log each one I recalled well.`;
       const go = (prompt, label, cls = '') => `<a class="btn ${cls}" href="${esc(claude(prompt))}" target="_blank" rel="noopener">${esc(label)}${svg(IC.arrow)}</a>`;
 
@@ -230,7 +231,7 @@ export default {
           ${n.status !== 'locked' ? `<h3>${n.status === 'done' ? 'Recall it' : 'Start it'}</h3><p class="muted">Opens Claude with this filled in. Check it, then send.</p>
             <code class="prompt">${esc(prompt)}</code>
             ${go(prompt, n.status === 'done' ? 'Recall in Claude' : 'Start in Claude')}
-            <button type="button" class="btn tonal" id="copy">${svg(IC.copy)}<span>Copy prompt</span></button><p class="sr-only" role="status" id="copy-status"></p>` : ''}
+            <button type="button" class="btn tonal" id="copy">${svg(IC.copy)}<span>Copy prompt</span></button><p class="sr-only" role="status" id="copy-status"></p>${n.status === 'available' ? go(donePrompt(n), 'Already did it? Mark done', 'text') : ''}` : ''}
           <div class="actions"><button type="button" class="btn text" id="close">Close</button></div>`;
         const dlg = ctx.sheet(body, { title: n.title });
         body.querySelector('#close').addEventListener('click', () => dlg.close());

@@ -123,6 +123,10 @@ info.querySelector('[data-hop]').click(); await settle();
 t('map: tapping a connection jumps to that card', d().querySelector('.node[aria-current]')?.dataset.id === hops[0] && clear());
 info.querySelector('#clear').click();
 t('map: clear restores the full map', !graph.hasAttribute('data-picked') && !d().querySelector('.node[aria-current]'));
+const doneLinks = async (id) => { d().querySelector(`.step[data-id="${id}"]`).click(); await sleep(300); const x = d().querySelector('dialog.sheet'); const q = [...x.querySelectorAll('a')].map((a) => new URL(a.href).searchParams.get('q')).filter((v) => /already finished/.test(v)); x.close(); await sleep(300); return q; };
+const ready = data.nodes.find((n) => n.status === 'available'); const old = data.nodes.find((n) => n.status === 'done');
+if (ready) t('sheet: a ready session has a Mark done link naming it', (await doneLinks(ready.id)).filter((q) => q.includes(ready.id + ':')).length === 1);
+if (old) t('sheet: a finished session has no Mark done link', (await doneLinks(old.id)).length === 0);
 if (nextCard) { info.querySelector('#find').click(); await settle(); t('map: Find next zooms in on the next session, readable', !graph.hasAttribute('data-far') && at().s === 1 && clear() && nextCard.dataset.id === d().querySelector('.node[aria-current]').dataset.id && nextCard.getBoundingClientRect().height >= 48); }
 vpEl.dispatchEvent(new W.KeyboardEvent('keydown', { key: '0', bubbles: true, cancelable: true })); await settle();
 t('map: key 0 shows the whole map again', at().s < 0.5);
