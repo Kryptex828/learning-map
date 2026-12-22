@@ -20,6 +20,12 @@ async function connect() {
   throw new Error('browser did not start');
 }
 const send = (method, params = {}) => new Promise((res, rej) => { const n = ++id; pending.set(n, { res, rej }); ws.send(JSON.stringify({ id: n, method, params })); });
+const val = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result?.value;
+const until = async (expression) => { for (let i = 0; i < 100; i++) { if (await val(expression)) return; await sleep(100); } throw new Error('timed out waiting for ' + expression); };
+const visit = async (hash = '', ready = '.home') => { // a new address each time, so the old page can never count as ready
+  const n = Date.now(); await send('Page.navigate', { url: `http://localhost:8766/index.html?${n}${hash}` });
+  await until(`location.search === '?${n}' && !!document.querySelector('${ready}')`);
+};
 let code = 1;
 try {
   ws = new WebSocket(await connect());
@@ -42,19 +48,17 @@ try {
   for (const scheme of ['light', 'dark']) {
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 2, mobile: true });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-    await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(1500);
+    await visit(); await sleep(200);
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(process.env.TEMP || '/tmp', `kit-${scheme}.png`), Buffer.from(shot.data, 'base64'));
   }
   console.log('screenshots: ' + path.join(process.env.TEMP || '/tmp', 'kit-light.png') + ', kit-dark.png');
   // real touch input: simulated pointer events cannot catch browser capture and scroll behaviour
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-  await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(1500);
-  const val = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+  await visit('#/map', '.node'); await sleep(400);
   const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
   const at = () => val("(() => { const q = new DOMMatrix(getComputedStyle(document.querySelector('.graph')).transform); return { x: q.e, y: q.f, s: q.a }; })()");
   const check = (name, ok, extra) => { console.log((ok ? 'PASS' : 'FAIL') + ' touch: ' + name + (ok ? '' : ' ' + JSON.stringify(extra))); if (!ok) code = 1; };
-  await val("document.querySelector('[data-view=map]').click()"); await sleep(900);
   const box = await val("(() => { const r = document.querySelectorAll('.node')[1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
   const a = await at();
   await touch('touchStart', [[120, 300], [220, 300]]); for (let i = 5; i <= 50; i += 5) await touch('touchMove', [[120 - i, 300], [220 + i, 300]]); await touch('touchEnd', []); await sleep(100);
@@ -64,16 +68,15 @@ try {
   await val("document.querySelector('[data-zoom=fit]').click()"); await sleep(500);
   await touch('touchStart', [box]); await touch('touchEnd', []); await sleep(400);
   check('tap selects a card', await val("document.querySelector('.node[aria-current]') === document.querySelectorAll('.node')[1]"));
-  // offline: load once so the service worker installs, reload so it controls the page, go offline, reload, expect the map
-  await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(2500);
-  await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(1500);
+  // offline: once the service worker controls the page, go offline, reload, expect the map
+  await visit(); await until('!!navigator.serviceWorker.controller'); await visit();
   await send('Network.enable');
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   server.closeAllConnections(); server.close(); // really offline: nothing can answer, so map.json must come from the service worker cache
-  await send('Page.navigate', { url: 'http://localhost:8766/index.html' }); await sleep(2500);
-  const off =await send('Runtime.evaluate', { expression: "document.querySelectorAll('.node').length" });
+  await visit('#/map', '.node').catch(() => {});
+  const off = await send('Runtime.evaluate', { expression: "document.querySelectorAll('.node').length" });
   const offOk = off.result.value > 0;
-  console.log((offOk ? 'PASS' : 'FAIL') + ' offline: map renders with the network off (' + off.result.value + ' cards)');
+  console.log((offOk ? 'PASS' : 'FAIL') + ' offline: map renders with the network off (' + off.result.value + ' stops)');
   if (!offOk) code = 1;
 } catch (e) { console.error('RUNNER ERROR', e.message); code = 1; } finally { try { ws?.close(); } catch { /* closed */ }
   // proc.kill() alone leaves Edge's child processes alive on the debug port, and the next run would attach to that old browser (stale cache and service worker)

@@ -168,7 +168,6 @@
   @keyframes sheet-in { from { transform: translateY(100%); } }
   .snackbar-host { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom)); display: grid; justify-items: center; padding-inline: var(--margin); pointer-events: none; }
   .snackbar { pointer-events: auto; display: flex; align-items: center; gap: var(--s-2); min-height: 48px; max-width: 560px; width: 100%; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); background: var(--c-inverse-bg); color: var(--c-inverse-text); border-radius: var(--r-xs); box-shadow: var(--e-3); font: var(--t-body-m); animation: snack-in var(--dur-short4) var(--ease-decel); }
-  .snackbar .btn { color: var(--c-accent); filter: none; mix-blend-mode: normal; }
-  .snackbar .btn.text { color: light-dark(#8EA8FF, #2F5BEA); }
+  .snackbar .btn.text { color: inherit; text-decoration: underline; }
   @keyframes snack-in { from { opacity: 0; transform: translateY(8px); } }
 }

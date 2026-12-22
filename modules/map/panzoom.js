@@ -44,6 +44,8 @@ export function attach(el, canvas, size, { foot = () => 0, head = () => 0, onCha
 
   const api = {
     get view() { return v; },
+    get atFit() { return atFit; },
+    to(next) { set(next); },
     fit(glide = true) { set(fit(vp(), size, foot()), glide); atFit = true; },
     zoom(f) { const { w, h } = vp(); set(zoomAt(v, f, w / 2, (h - foot()) / 2, minS()), true); },
     reveal(box, around = []) { // shows the neighbours too when they fit; the box itself always wins

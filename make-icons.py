@@ -1,29 +1,30 @@
-"""Writes the app icons (stdlib only): a progress ring (10 of 14) with a centre dot, teal on the dark background. Anti-aliased by 3x3 supersampling.
+"""Writes the app icons (stdlib only): one course line with a finished stop, the next stop (ring) and a locked stop. Anti-aliased by 3x3 supersampling.
 Run: py -I make-icons.py   (from this folder). Maskable icons keep the art inside the centre circle (radius 40%)."""
-import struct, zlib, os, sys, math
+import struct, zlib, os, sys
 
-BG = (0x0D, 0x11, 0x17)
-TEAL = (0x5F, 0xD3, 0xC6)
+BG, AMBER, GREY = (0x0E, 0x14, 0x20), (0xF5, 0xBC, 0x4E), (0x73, 0x83, 0x9B)
 SS = 3
 
 def png(size, scale):
-    cx = cy = size / 2
-    R = size * scale              # outer radius of the progress ring
-    T = R * .30                   # ring thickness
-    sweep = 360 * 10 / 14         # 10 of 14 sessions, like the app's ring
-    def cover(x, y):
-        d = ((x - cx) ** 2 + (y - cy) ** 2) ** .5
-        if d <= R * .26: return 1                      # centre dot
-        if not (R - T <= d <= R): return 0
-        ang = (math.degrees(math.atan2(x - cx, cy - y)) + 360) % 360   # clockwise from 12 o'clock
-        return 1 if ang <= sweep else .22                # done arc solid, rest faint
-    def hit(x, y): return cover(x, y)
+    c = size / 2
+    R = size * scale              # half the height of the art
+    def hit(x, y):                # colour at a point; the line runs top to bottom, the next stop is in the middle
+        x, y = (x - c) / R, (y - c) / R
+        d = (x * x + y * y) ** .5
+        if d <= .36: return BG if d <= .17 else AMBER
+        d = (x * x + (y + .8) ** 2) ** .5
+        if d <= .2: return AMBER
+        d = (x * x + (y - .8) ** 2) ** .5
+        if d <= .2: return BG if d <= .11 else GREY
+        if abs(x) <= .1 and -.8 <= y <= 0: return AMBER
+        if abs(x) <= .05 and 0 < y <= .8: return GREY
+        return BG
     rows = []
     for y in range(size):
         row = bytearray([0])
         for x in range(size):
-            n = sum(hit(x + (i + .5) / SS, y + (j + .5) / SS) for i in range(SS) for j in range(SS)) / (SS * SS)
-            row += bytes(round(BG[k] + (TEAL[k] - BG[k]) * n) for k in range(3))
+            px = [hit(x + (i + .5) / SS, y + (j + .5) / SS) for i in range(SS) for j in range(SS)]
+            row += bytes(round(sum(p[k] for p in px) / len(px)) for k in range(3))
         rows.append(bytes(row))
     raw = b''.join(rows)
     def chunk(t, data):

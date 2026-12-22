@@ -1,30 +1,38 @@
-/* Design tokens. Values: Material 3 scales (see ui-foundations-tokens). Palette: "Cloud paper" light and a dark pair.
+/* Design tokens. Values: Material 3 scales (see ui-foundations-tokens). Palette: train map at night (dark) and on paper (light).
    Change colours here only. Uses light-dark(): needs Chrome 123+ (shortcut: no fallback, add one if an old WebView matters). */
 @layer reset, tokens, base, components, module;
 
 @layer tokens {
   :root {
     /* colour roles */
-    --c-bg:            light-dark(#F3F6F7, #0D1117);
-    --c-surface:       light-dark(#FFFFFF, #151B23);
-    --c-surface-2:     light-dark(#E6ECEE, #1D2530); /* tonal container */
-    --c-outline:       light-dark(#74808A, #6B7888); /* control borders, 3:1 on bg */
-    --c-divider:       light-dark(#D6DEE1, #263140);
-    --c-text:          light-dark(#14191D, #E8EDF2);
-    --c-text-2:        light-dark(#4F5B66, #9FABBA);
-    --c-accent:        light-dark(#0B7A75, #5FD3C6); /* the one accent: teal */
-    --c-on-accent:     light-dark(#FFFFFF, #04211F);
-    --c-accent-tonal:  light-dark(#D2F0EC, #12403D);
-    --c-on-accent-tonal: light-dark(#064E4A, #BFF4EC);
+    --c-bg:            light-dark(#F3F5F8, #0E1420);
+    --c-surface:       light-dark(#FFFFFF, #182133);
+    --c-surface-2:     light-dark(#E5EAF1, #222D43); /* tonal container */
+    --c-outline:       light-dark(#6B788A, #73839B); /* control borders, 3:1 on bg */
+    --c-divider:       light-dark(#D3DAE4, #29354A);
+    --c-text:          light-dark(#131C2B, #F1F4F8);
+    --c-text-2:        light-dark(#4A5768, #A5B1C2);
+    --c-accent:        light-dark(#16233A, #F1F4F8); /* buttons and focus: plain ink, so colour only ever means a course */
+    --c-on-accent:     light-dark(#FFFFFF, #0E1420);
+    --c-accent-tonal:  light-dark(#DBE2EC, #2B3852);
+    --c-on-accent-tonal: light-dark(#16233A, #F1F4F8);
     --c-error:         light-dark(#B3261E, #FF8A80);
     --c-on-error:      light-dark(#FFFFFF, #2B0000);
     --c-success:       light-dark(#1B7F4B, #6FD6A0);
     --c-warning-bg:    light-dark(#FFF1D6, #3A2C10);
     --c-warning-text:  light-dark(#6B4200, #F6CF83);
+    /* one line colour per course, in the order of tracks in map.json. 4.5:1 on bg and surface */
+    --c-line-0: light-dark(#B0381B, #FF8E70); /* coral */
+    --c-line-1: light-dark(#0B736E, #5FD3C6); /* teal */
+    --c-line-2: light-dark(#875500, #F5BC4E); /* amber */
+    --c-line-3: light-dark(#6545BF, #B9A2F7); /* violet */
+    --c-line-4: light-dark(#1F5FBF, #7FB4FF); /* blue */
+    --c-line-5: light-dark(#A92867, #F49AC1); /* pink */
+    --c-on-line: light-dark(#FFFFFF, #0E1420);
     --c-scrim:         rgb(0 0 0 / .48);
-    --c-focus:         light-dark(#0B7A75, #5FD3C6);
-    --c-inverse-bg:    light-dark(#222B33, #E8EDF2);
-    --c-inverse-text:  light-dark(#F3F6F7, #0D1117);
+    --c-focus:         light-dark(#16233A, #F1F4F8);
+    --c-inverse-bg:    light-dark(#16233A, #F1F4F8);
+    --c-inverse-text:  light-dark(#F3F5F8, #0E1420);
 
     /* spacing, 4 px base */
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px;

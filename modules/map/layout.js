@@ -1,6 +1,6 @@
 // Graph layout: one column per track, one row per dependency level (top to bottom), branches side by side.
 // Tall rather than wide, so the whole map fits a phone screen. Pure function of map.json, testable without a browser (layout.test.mjs).
-export const BASE = { NW: 168, NH: 84, GX: 16, GY: 40, LANE_TOP: 184, LANE_PAD: 12, LANE_GAP: 12 };
+export const BASE = { NW: 160, NH: 72, GX: 8, GY: 32, LANE_TOP: 184, LANE_PAD: 8, LANE_GAP: 8, SX: 24 }; // SX: middle of the stop, from the left of its box
 export const G = BASE;
 
 // k scales every size with the user's font size (1 = 16 px root), so bigger text still fits inside each node.
@@ -47,16 +47,17 @@ export function layout(data, k = 1) {
   for (const n of data.nodes) {
     for (const pid of n.prereqs) {
       const a = pos.get(pid); const b = pos.get(n.id); const from = byId.get(pid);
-      const x1 = a.x + G.NW / 2; const y1 = a.y + G.NH; const x2 = b.x + G.NW / 2; const y2 = b.y - 2;
-      const bend = Math.max(16, (y2 - y1) / 2);
+      // stop to stop: straight down, or across in the gap above the later stop with rounded corners, like a train map
+      const x1 = a.x + G.SX; const y1 = a.y + G.NH / 2; const x2 = b.x + G.SX; const y2 = b.y + G.NH / 2;
+      const ym = b.y - G.GY / 2; const r = G.GY / 2; const side = Math.sign(x2 - x1) * r;
       edges.push({
         from: pid, to: n.id,
-        state: from.status === 'done' ? (n.status === 'done' ? 'done' : 'active') : 'pending',
-        d: `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`,
-        head: `M${x2 - 6} ${y2 - 8}L${x2} ${y2}L${x2 + 6} ${y2 - 8}`,
+        state: from.status !== 'done' || n.status === 'locked' ? 'pending' : n.status === 'done' ? 'done' : 'active',
+        d: `M${x1} ${y1}` + (side ? `V${ym - r}Q${x1} ${ym} ${x1 + side} ${ym}H${x2 - side}Q${x2} ${ym} ${x2} ${ym + r}` : '') + `V${y2}`,
       });
     }
   }
+  edges.sort((a, b) => (b.state === 'pending') - (a.state === 'pending')); // coloured lines are drawn over grey ones
   // related sessions: a curve between the facing sides of the two cards
   const links = (data.links || []).filter((l) => pos.has(l.a) && pos.has(l.b)).map((l) => {
     const [a, b] = [pos.get(l.a), pos.get(l.b)].sort((p, q) => p.x - q.x);

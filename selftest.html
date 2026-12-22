@@ -42,6 +42,12 @@ t('store: restore (undo)', (await s.all()).length === 1);
 await meta.set('k', 5); t('store: meta', (await meta.get('k')) === 5);
 t('store: modules are isolated', (await forModule('t2').all()).length === 0);
 
+// ---- loading: two tabs opened in quick succession, before the first has loaded
+const { load } = await import('./modules/map/common.js');
+const drawn = []; const lctx = { root: document.createElement('div') };
+await Promise.all([load(lctx, '#/map', () => drawn.push('map')), load(lctx, '#/home', () => drawn.push('home'))]); // this page has no hash, so Home is the open tab
+t('load: only the open tab draws, even when the other one finishes first', drawn.join() === 'home', drawn.join());
+
 // ---- colour contrast of token pairs, both schemes
 const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
@@ -49,7 +55,8 @@ const probe = document.createElement('div'); probe.style.cssText = 'position:abs
 const rgbOf = (v) => { probe.style.color = `var(${v})`; const c = getComputedStyle(probe).color; const n = c.match(/[\d.]+/g).map(Number); return n.slice(0, 3); };
 const pairs = [['--c-text', '--c-bg', 4.5], ['--c-text-2', '--c-bg', 4.5], ['--c-text-2', '--c-surface', 4.5], ['--c-accent', '--c-bg', 4.5], ['--c-on-accent', '--c-accent', 4.5],
   ['--c-on-accent-tonal', '--c-accent-tonal', 4.5], ['--c-error', '--c-bg', 4.5], ['--c-error', '--c-surface', 4.5], ['--c-on-error', '--c-error', 4.5], ['--c-outline', '--c-bg', 3], ['--c-outline', '--c-surface', 3],
-  ['--c-focus', '--c-bg', 3], ['--c-inverse-text', '--c-inverse-bg', 4.5], ['--c-warning-text', '--c-warning-bg', 4.5], ['--c-success', '--c-surface', 4.5], ['--c-text', '--c-surface-2', 4.5], ['--c-text-2', '--c-surface-2', 4.5]];
+  ['--c-focus', '--c-bg', 3], ['--c-inverse-text', '--c-inverse-bg', 4.5], ['--c-warning-text', '--c-warning-bg', 4.5], ['--c-success', '--c-surface', 4.5], ['--c-text', '--c-surface-2', 4.5], ['--c-text-2', '--c-surface-2', 4.5],
+  ...[0, 1, 2, 3, 4, 5].flatMap((i) => [[`--c-line-${i}`, '--c-bg', 4.5], [`--c-line-${i}`, '--c-surface', 4.5], ['--c-on-line', `--c-line-${i}`, 4.5]])];
 for (const scheme of ['light', 'dark']) {
   document.documentElement.dataset.theme = scheme;
   for (const [fg, bg, min] of pairs) { const r = ratio(rgbOf(fg), rgbOf(bg)); t(`contrast ${scheme} ${fg} on ${bg} >= ${min}`, r >= min, r.toFixed(2)); }
@@ -58,32 +65,38 @@ delete document.documentElement.dataset.theme;
 
 // ---- the running app in a phone-sized frame
 const fr = document.getElementById('app'); const d = () => fr.contentDocument;
-for (let i = 0; i < 40 && !d().querySelector('.node'); i++) await sleep(100);
-await sleep(2000); // first run: the service worker installs, claims the page and reloads it once; wait that out
-for (let i = 0; i < 40 && !d().querySelector('.node'); i++) await sleep(100);
+const until = async (f) => { for (let i = 0; i < 100; i++) { try { if (f()) return true; } catch { /* page is loading */ } await sleep(100); } return false; };
+const tab = async (name, sel) => { fr.contentWindow.location.hash = '#/' + name; await until(() => d().querySelector(sel)); await sleep(100); };
+await until(() => d().querySelector('.home') && fr.contentWindow.navigator.serviceWorker.controller); // first run: the service worker claims the page and reloads it once
+await sleep(1000); await until(() => d().querySelector('.home'));
 const data = await (await fetch('data/map.json')).json();
-const nodes = [...d().querySelectorAll('.node')];
-t('app boots with navigation', !!d().querySelector('.nav a'));
-t('map: one card per node in map.json', nodes.length === data.nodes.length && nodes.length > 0, `${nodes.length} vs ${data.nodes.length}`);
-t('map: card state matches map.json', data.nodes.every((n) => d().querySelector(`.node[data-id="${n.id}"]`)?.dataset.status === n.status));
-t('map: every card has an icon and a text label (not colour alone)', nodes.every((b) => b.querySelector('svg') && /^(Done|Ready|Locked)/.test(b.querySelector('.sub')?.textContent || '')));
+t('app boots on Home, with Home, Map and Settings tabs', [...d().querySelectorAll('.nav a')].map((a) => a.textContent).join() === 'Home,Map,Settings' && !!d().querySelector('.nav a[aria-current=page][href="#/home"]'));
 const next = data.nodes.find((n) => n.id === data.next);
-const nextCard = d().querySelector('.node[data-next="true"]');
 const st = await import('./modules/map/streak.js');
 const due = st.dueList(data.nodes);
-const links = [...d().querySelectorAll('.next-card a')].map((a) => new URL(a.href));
-t('home: next card names an available node and its Start link opens Claude with the prompt', !next || (d().querySelector('.next-title')?.textContent === next.title && nextCard?.dataset.id === next.id && next.status === 'available' && links[0]?.origin === 'https://claude.ai' && links[0].pathname === '/code/new' && links[0].searchParams.get('q').includes(next.id) && !!links[0].searchParams.get('repo')));
+const links = [...d().querySelectorAll('.next a, .recall a')].map((a) => new URL(a.href));
+t('home: next card names an available node and its Start link opens Claude with the prompt', !next || (d().querySelector('.next-title')?.textContent === next.title && next.status === 'available' && links[0]?.origin === 'https://claude.ai' && links[0].pathname === '/code/new' && links[0].searchParams.get('q').includes(next.id) && !!links[0].searchParams.get('repo')));
 t('home: recall card lists up to 3 due sessions and its link names them', due.length ? d().querySelectorAll('.recall li').length === Math.min(3, due.length) && due.slice(0, 3).every((n) => links.at(-1).searchParams.get('q').includes(n.id + ' ' + n.title)) : !d().querySelector('.recall'));
 const wk = st.weekly(st.activity(data.nodes));
 t('home: weekly goal and Monday to Sunday strip shown', d().querySelector('[role=progressbar]')?.getAttribute('aria-valuetext') === `${wk.count} of ${st.GOAL} sessions this week` && d().querySelectorAll('.week .day').length === 7 && d().querySelectorAll('.week .day[data-today="true"]').length === 1);
-t('path: is the default view, with one step per node', !d().querySelector('#path').hidden && d().querySelector('#graph').hidden && d().querySelectorAll('.step').length === data.nodes.length);
+t('home: a day with several sessions shows how many', [...d().querySelectorAll('.week .day')].every((x, i) => { const n = st.activity(data.nodes).filter((y) => y === st.addDays(wk.start, i)).length; return x.querySelector('.dot').textContent === (n > 1 ? String(n) : '') && (x.dataset.on === 'true') === n > 0; }));
+t('home: one closed line per course, with a stop per session, and a step per session inside', d().querySelectorAll('.track').length === data.tracks.length && !d().querySelector('.track[open]') && data.tracks.every((x) => d().querySelectorAll(`.track[data-track="${x.id}"] .strip i`).length === data.nodes.filter((n) => n.track === x.id).length) && d().querySelectorAll('.step').length === data.nodes.length);
+t('home: each course has its own line colour', new Set([...d().querySelectorAll('.track')].map((x) => fr.contentWindow.getComputedStyle(x).getPropertyValue('--line'))).size === data.tracks.length);
 d().querySelector('.step[data-status="available"]').click(); await sleep(400);
-t('path: tapping a step opens its sheet with a Claude link', !!d().querySelector('dialog.sheet a[href^="https://claude.ai/code/new"]')); d().querySelector('dialog.sheet')?.close(); await sleep(300);
+t('home: tapping a step opens its sheet with a Claude link', !!d().querySelector('dialog.sheet a[href^="https://claude.ai/code/new"]')); d().querySelector('dialog.sheet')?.close(); await sleep(300);
 const smallOn = () => [...d().querySelectorAll('.nav a, button, summary, .btn, .icon-btn')].filter((el) => !el.closest('[hidden]') && el.offsetParent && (el.getBoundingClientRect().height < 47.5 || el.getBoundingClientRect().width < 47.5)).map((el) => el.outerHTML.slice(0, 60));
-d().querySelectorAll('details').forEach((x) => (x.open = true));
-t('path: touch targets >= 48 px and no overflow', smallOn().length === 0 && d().documentElement.scrollWidth <= 360, smallOn().join(' | '));
-d().querySelector('[data-view="map"]').click(); await sleep(200);
-t('map: toggle swaps the views', d().querySelector('#path').hidden && !d().querySelector('#graph').hidden);
+d().querySelectorAll('details').forEach((x) => (x.open = true)); await sleep(50);
+t('home: touch targets >= 48 px and no overflow', smallOn().length === 0 && d().documentElement.scrollWidth <= 360, smallOn().join(' | '));
+const doneLinks = async (id) => { d().querySelector(`.step[data-id="${id}"]`).click(); await sleep(300); const x = d().querySelector('dialog.sheet'); const q = [...x.querySelectorAll('a')].map((a) => new URL(a.href).searchParams.get('q')).filter((v) => /already finished/.test(v)); x.close(); await sleep(300); return q; };
+const ready = data.nodes.find((n) => n.status === 'available'); const old = data.nodes.find((n) => n.status === 'done');
+if (ready) t('sheet: a ready session has a Mark done link naming it', (await doneLinks(ready.id)).filter((q) => q.includes(ready.id + ':')).length === 1);
+if (old) t('sheet: a finished session has no Mark done link', (await doneLinks(old.id)).length === 0);
+await tab('map', '.node');
+const nodes = [...d().querySelectorAll('.node')]; const nextCard = d().querySelector('.node[data-next="true"]');
+t('map: the next session is marked', !next || nextCard?.dataset.id === next.id);
+t('map: one card per node in map.json', nodes.length === data.nodes.length && nodes.length > 0, `${nodes.length} vs ${data.nodes.length}`);
+t('map: card state matches map.json', data.nodes.every((n) => d().querySelector(`.node[data-id="${n.id}"]`)?.dataset.status === n.status));
+t('map: every card has an icon and a text label (not colour alone)', nodes.every((b) => b.querySelector('svg') && /^(Done|Ready|Locked)/.test(b.querySelector('.sub')?.textContent || '')));
 t('map: one edge per prerequisite link', d().querySelectorAll('.edge').length === data.nodes.reduce((a, n) => a + n.prereqs.length, 0));
 const vpEl = d().querySelector('.viewport'); const graph = d().querySelector('.graph'); const W = fr.contentWindow;
 const inside = (el, box) => { const a = el.getBoundingClientRect(); const b = box.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
@@ -123,10 +136,6 @@ info.querySelector('[data-hop]').click(); await settle();
 t('map: tapping a connection jumps to that card', d().querySelector('.node[aria-current]')?.dataset.id === hops[0] && clear());
 info.querySelector('#clear').click();
 t('map: clear restores the full map', !graph.hasAttribute('data-picked') && !d().querySelector('.node[aria-current]'));
-const doneLinks = async (id) => { d().querySelector(`.step[data-id="${id}"]`).click(); await sleep(300); const x = d().querySelector('dialog.sheet'); const q = [...x.querySelectorAll('a')].map((a) => new URL(a.href).searchParams.get('q')).filter((v) => /already finished/.test(v)); x.close(); await sleep(300); return q; };
-const ready = data.nodes.find((n) => n.status === 'available'); const old = data.nodes.find((n) => n.status === 'done');
-if (ready) t('sheet: a ready session has a Mark done link naming it', (await doneLinks(ready.id)).filter((q) => q.includes(ready.id + ':')).length === 1);
-if (old) t('sheet: a finished session has no Mark done link', (await doneLinks(old.id)).length === 0);
 if (nextCard) { info.querySelector('#find').click(); await settle(); t('map: Find next zooms in on the next session, readable', !graph.hasAttribute('data-far') && at().s === 1 && clear() && nextCard.dataset.id === d().querySelector('.node[aria-current]').dataset.id && nextCard.getBoundingClientRect().height >= 48); }
 vpEl.dispatchEvent(new W.KeyboardEvent('keydown', { key: '0', bubbles: true, cancelable: true })); await settle();
 t('map: key 0 shows the whole map again', at().s < 0.5);
@@ -147,8 +156,8 @@ if (lk.length) {
   info.querySelector(`[data-hop="${others[0]}"]`).click(); await settle();
   t('links: tapping one jumps to it in the other course', d().querySelector('.node[aria-current]')?.dataset.id === others[0] && clear());
   info.querySelector('#clear').click();
-  d().querySelector(`.step[data-id="${most[0].id}"]`).click(); await sleep(300);
-  t('links: the session sheet lists them too', most[1].every((l) => d().querySelector('dialog.sheet').textContent.includes(l.why))); d().querySelector('dialog.sheet').close(); await sleep(300);
+  card(most[0].id).click(); await settle(); info.querySelector('#details').click(); await sleep(300);
+  t('links: the session sheet lists them too', most[1].every((l) => d().querySelector('dialog.sheet').textContent.includes(l.why))); d().querySelector('dialog.sheet').close(); await sleep(300); info.querySelector('#clear').click();
 }
 const first = nodes[0]; first.click(); await sleep(50); first.click(); await sleep(400);
 const dlg = d().querySelector('dialog.sheet');
@@ -158,17 +167,20 @@ const tgt = [...d().querySelectorAll('.nav a, button, .btn, .icon-btn, input:not
 const small = tgt.filter((el) => { const b = el.getBoundingClientRect(); return b.height < 47.5 || b.width < 47.5; }).map((el) => el.outerHTML.slice(0, 60));
 t(`touch targets >= 48 px (${tgt.length} checked)`, small.length === 0, small.join(' | '));
 t('no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
+vpEl.dispatchEvent(new W.KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true })); await settle();
+const left = { ...at(), id: d().querySelector('.node[aria-current]')?.dataset.id };
+await tab('home', '.home'); t('home: courses left open stay open after a visit to the map', d().querySelectorAll('.track[open]').length === data.tracks.length);
+await tab('map', '.node');
+const q = new W.DOMMatrix(W.getComputedStyle(d().querySelector('.graph')).transform);
+t('map: comes back where you left it', Math.abs(q.a - left.s) < 0.001 && Math.abs(q.e - left.x) < 1 && Math.abs(q.f - left.y) < 1 && d().querySelector('.node[aria-current]')?.dataset.id === left.id, JSON.stringify([left, q.a, q.e, q.f]));
 d().documentElement.style.fontSize = '200%';
-d().defaultView.location.hash = '#/settings'; await sleep(300); d().defaultView.location.hash = '#/map'; await sleep(800); // redraw so the graph rescales
-const big = d().querySelector('.node');
+await tab('home', '.home'); d().querySelectorAll('details').forEach((x) => (x.open = true)); await sleep(50);
 t('200% text: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
-t('200% text: path fits at 360 px', [...d().querySelectorAll('.step, .next-card, .hero')].filter((b) => b.offsetParent).every((b) => b.scrollWidth <= b.clientWidth + 1));
-d().querySelector('[data-view="map"]').click(); await sleep(200);
-t('200% text: node text stays inside its card', [...d().querySelectorAll('.node')].every((b) => b.querySelector('.n-txt').getBoundingClientRect().height <= b.clientHeight), `${big.querySelector('.n-txt').getBoundingClientRect().height} vs ${big.clientHeight}`);
+t('200% text: home fits at 360 px', [...d().querySelectorAll('.step, .next, .recall, .track > summary, .top-bar')].filter((b) => b.offsetParent).every((b) => b.scrollWidth <= b.clientWidth + 1));
+await tab('map', '.node');
+t('200% text: node text stays inside its card', [...d().querySelectorAll('.node')].every((b) => b.querySelector('.n-txt').getBoundingClientRect().height <= b.clientHeight));
 d().documentElement.style.fontSize = '';
-d().defaultView.location.hash = '#/settings'; await sleep(400);
-d().defaultView.location.hash = '#/map'; await sleep(600);
-d().defaultView.location.hash = '#/settings'; await sleep(400);
+await tab('settings', '#haptics');
 t('settings page has theme but no backup section (no data on the phone)', /Theme/.test(d().querySelector('#view').textContent) && !/backup/i.test(d().querySelector('#view').textContent));
 t('settings page: no horizontal overflow at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
 t('page has lang, title and viewport-fit', d().documentElement.lang === 'en-AU' && !!d().title && /viewport-fit=cover/.test(d().querySelector('meta[name=viewport]').content));

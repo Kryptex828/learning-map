@@ -1,3 +1,4 @@
 [
+  { "id": "home", "path": "./modules/map/home.js" },
   { "id": "map", "path": "./modules/map/module.js" }
 ]

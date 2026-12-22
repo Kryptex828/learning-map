@@ -2,7 +2,7 @@
 import { open, forModule, meta, persist, usage } from './core/store.js';
 import * as backup from './core/backup.js';
 
-export const APP = { name: 'app', version: '1.4.0', user: 'me' };
+export const APP = { name: 'app', version: '1.5.0', user: 'me' };
 const $ = (s) => document.querySelector(s);
 export const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
@@ -205,7 +205,7 @@ export async function boot({ name, version, user } = {}) {
   mods = [];
   for (const r of registry) mods.push({ ...(await import(r.path)).default });
   if (mods.length + 1 > 5) console.warn('More than 5 destinations: group some (ui-nav-patterns)');
-  await open(mods.map((m) => m.id), { name: APP.name });
+  await open(mods.filter((m) => m.storesData !== false).map((m) => m.id), { name: APP.name });
   prefs = { ...prefs, ...(await meta.get('prefs', {})) };
   applyTheme();
   $('#back').addEventListener('click', () => history.back());
