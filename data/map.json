@@ -179,9 +179,9 @@
     "rm-s7"
    ],
    "planned": false,
-   "completed": null,
+   "completed": "2026-12-23",
    "reviews": [],
-   "status": "available"
+   "status": "done"
   },
   {
    "id": "rm-s10",
@@ -194,7 +194,7 @@
    "planned": false,
    "completed": null,
    "reviews": [],
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "rm-s11",
