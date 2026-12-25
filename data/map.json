@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-25",
  "tracks": [
   {
    "id": "course",
@@ -52,6 +52,66 @@
    "completed": "2026-11-16",
    "reviews": [],
    "status": "done"
+  },
+  {
+   "id": "ss-m2-s2",
+   "title": "M2 S2 How high lift moves",
+   "track": "course",
+   "prereqs": [
+    "ss-m2-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "available"
+  },
+  {
+   "id": "ss-m3-s1",
+   "title": "M3 S1 Hazard assessment",
+   "track": "course",
+   "prereqs": [
+    "ss-m2-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ss-m3-s2",
+   "title": "M3 S2 Asymmetry and skew protection",
+   "track": "course",
+   "prereqs": [
+    "ss-m3-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ss-m3-s3",
+   "title": "M3 S3 The high-lift rules",
+   "track": "course",
+   "prereqs": [
+    "ss-m3-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ss-m4-s1",
+   "title": "M4 S1 When it went wrong",
+   "track": "course",
+   "prereqs": [
+    "ss-m3-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
   },
   {
    "id": "rm-s1",
@@ -184,8 +244,8 @@
    "status": "done"
   },
   {
-   "id": "rm-s10",
-   "title": "S12 Probability vs DAL",
+   "id": "rm-s12",
+   "title": "S12 Cut sets",
    "track": "rel",
    "prereqs": [
     "rm-s8",
@@ -197,8 +257,80 @@
    "status": "available"
   },
   {
+   "id": "rm-s13",
+   "title": "S13 Significant latent failures",
+   "track": "rel",
+   "prereqs": [
+    "rm-s12"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "rm-s14",
+   "title": "S14 The 1+1 rule",
+   "track": "rel",
+   "prereqs": [
+    "rm-s13"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "rm-s15",
+   "title": "S15 The two sums",
+   "track": "rel",
+   "prereqs": [
+    "rm-s14"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "rm-s16",
+   "title": "S16 CMRs and hidden time",
+   "track": "rel",
+   "prereqs": [
+    "rm-s15"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "rm-s17",
+   "title": "S17 Capstone, 1+1 on flap asymmetry",
+   "track": "rel",
+   "prereqs": [
+    "rm-s16"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "rm-s10",
+   "title": "S18 Probability vs DAL",
+   "track": "rel",
+   "prereqs": [
+    "rm-s17"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
    "id": "rm-s11",
-   "title": "S13 End-to-end example",
+   "title": "S19 End-to-end example",
    "track": "rel",
    "prereqs": [
     "rm-s10"
@@ -485,5 +617,5 @@
    "why": "A premortem and a hazard assessment both start from the failure and work back."
   }
  ],
- "next": "fl-s6"
+ "next": "ss-m2-s2"
 }
