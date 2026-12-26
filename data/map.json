@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-27",
  "tracks": [
   {
    "id": "course",
@@ -464,6 +464,30 @@
    "track": "fin",
    "prereqs": [
     "fl-s10"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s12",
+   "title": "S12 Super fees and options",
+   "track": "fin",
+   "prereqs": [
+    "fl-s11"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s13",
+   "title": "S13 Super contributions",
+   "track": "fin",
+   "prereqs": [
+    "fl-s12"
    ],
    "planned": false,
    "completed": null,
