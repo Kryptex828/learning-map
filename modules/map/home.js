@@ -1,5 +1,5 @@
 // Home: this week, a shelf of sessions ready to start, what is due for recall, and the courses. A course opens on its own page (#/home/<course>).
-import { weekly, activity, sydneyDay, addDays, GOAL } from './streak.js';
+import { weekly, activity, recallToday, sydneyDay, addDays, GOAL } from './streak.js';
 import { IC, svg, fmt, model, load } from './common.js';
 
 const dow = (ymd, w) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-AU', { weekday: w, timeZone: 'UTC' });
@@ -10,7 +10,8 @@ function drawHome(ctx, data) {
   const act = activity(data.nodes);
   const s = weekly(act);
   const today = sydneyDay();
-  const recall = M.due.slice(0, 3);
+  const sitting = recallToday(data.nodes, today);
+  const recall = sitting.list;
   const ready = data.nodes.filter((n) => n.status === 'available').sort((a, b) => (b === M.next) - (a === M.next));
 
   const week = Array.from({ length: 7 }, (_, i) => addDays(s.start, i)).map((d) => {
@@ -35,9 +36,9 @@ function drawHome(ctx, data) {
       <p class="goal"><span role="progressbar" aria-label="Sessions this week" aria-valuemin="0" aria-valuemax="${GOAL}" aria-valuenow="${Math.min(s.count, GOAL)}" aria-valuetext="${s.count} of ${GOAL} sessions this week">${s.left ? `${s.left} more to reach ${GOAL} this week` : `Goal met, ${s.count} this week`}</span>${s.run ? `, ${s.run} ${s.run === 1 ? 'week' : 'weeks'} in a row` : ''}</p>
       <ul class="week">${week}</ul></section>
     <section class="next" aria-label="Ready to start">${cards ? `<ul class="shelf">${cards}</ul>` : '<div class="clear"><h2>Every session is done</h2><p class="muted">Ask Claude to add more.</p></div>'}</section>
-    ${recall.length ? `<section class="recall" aria-labelledby="recall-h"><div class="head"><h2 id="recall-h">Recall</h2><span>${M.due.length} due</span></div>
-      <ul class="rows">${recall.map((n) => `<li><button type="button" class="row-open" data-open="${esc(n.id)}"><span class="thumb">${M.cover(n)}</span><span class="grow">${esc(M.name(n))}<span class="sub">${esc(M.trackOf(n))}</span></span></button>${M.pill(M.recallPrompt([n]), 'Recall', n)}</li>`).join('')}</ul>
-      ${recall.length > 1 ? M.go(M.recallPrompt(recall), `Recall these ${recall.length} together`, 'tonal mix') : ''}</section>` : ''}
+    ${sitting.done || recall.length ? `<section class="recall" aria-labelledby="recall-h"><div class="head"><h2 id="recall-h">Recall</h2></div>
+      ${sitting.done ? '<p class="muted">Done for today.</p>' : `<p class="muted">${esc(recall.map((n) => M.name(n)).join(', '))}</p>
+      ${M.go(M.recallPrompt(recall), `Recall ${recall.length} today`, 'tonal mix')}`}</section>` : ''}
     <section class="courses" aria-labelledby="courses-h"><div class="head"><h2 id="courses-h">Courses</h2><span>${data.nodes.filter((n) => n.status === 'done').length} of ${data.nodes.length} done</span></div>
       <ul class="tiles">${tiles}</ul><p class="map-foot">Updated ${esc(fmt(data.generated))}</p></section>
   </div>`;

@@ -1,5 +1,5 @@
 // Weekly goal and recall checks. Node: `node modules/map/streak.test.mjs`. Browser: selftest.html imports results().
-import { weekly, activity, dueDate, dueList, monday, sydneyDay, addDays, GOAL } from './streak.js';
+import { weekly, activity, dueDate, dueList, recallToday, RECALL, monday, sydneyDay, addDays, GOAL } from './streak.js';
 
 const T = '2026-12-16'; // a Wednesday; its week starts Monday 14 Dec
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -18,13 +18,17 @@ export function results() {
   t('week: future dates ignored', weekly([addDays(T, 1)], T).count === 0);
   const n = (id, track, completed, reviews = []) => ({ id, track, status: completed ? 'done' : 'available', completed, reviews });
   t('activity: reviews on one day count once', activity([n('a', 'x', '2026-12-01', ['2026-12-10']), n('b', 'x', '2026-12-02', ['2026-12-10'])]).length === 3);
-  t('due: 3 days after the session, then 10, 30, 90, 90', dueDate(n('a', 'x', '2026-12-01')) === '2026-12-04'
-    && dueDate(n('a', 'x', '2026-12-01', ['2026-12-05'])) === '2026-12-15'
-    && dueDate(n('a', 'x', '2026-01-01', ['2026-01-04', '2026-01-14', '2026-02-13', '2026-05-14'])) === '2026-08-12');
+  t('due: 7 days after the session, then 30, 90, 90', dueDate(n('a', 'x', '2026-12-01')) === '2026-12-08'
+    && dueDate(n('a', 'x', '2026-12-01', ['2026-12-09'])) === '2027-01-08'
+    && dueDate(n('a', 'x', '2026-01-01', ['2026-01-08', '2026-02-07', '2026-05-08'])) === '2026-08-06');
   t('due: unfinished sessions are never due', dueDate(n('a', 'x', null)) === null);
-  t('due: works before map.json has a reviews field', dueDate({ status: 'done', completed: '2026-12-01' }) === '2026-12-04');
+  t('due: works before map.json has a reviews field', dueDate({ status: 'done', completed: '2026-12-01' }) === '2026-12-08');
   const list = dueList([n('a', 'x', '2026-12-01'), n('b', 'x', '2026-12-02'), n('c', 'y', '2026-12-03'), n('d', 'y', '2026-12-15')], T).map((q) => q.id);
   t('due: oldest first, tracks mixed, not-yet-due left out', same(list, ['a', 'c', 'b']));
+  const many = Array.from({ length: RECALL + 2 }, (_, i) => n('s' + i, 'x', '2026-11-01'));
+  t('sitting: capped, open until a review is logged today', !recallToday(many, T).done && recallToday(many, T).list.length === RECALL);
+  t('sitting: one review today closes it', same(recallToday([...many, n('r', 'x', '2026-11-01', [T])], T), { done: true, list: [] }));
+  t('sitting: an earlier review does not close it', !recallToday([n('r', 'x', '2026-11-01', [addDays(T, -1)])], T).done);
   t('sydneyDay: 00:30 AEDT rolls to next day', sydneyDay(new Date('2026-12-11T13:30:00Z')) === '2026-12-12');
   t('sydneyDay: 23:59 AEDT stays', sydneyDay(new Date('2026-12-11T12:59:00Z')) === '2026-12-11');
   t('sydneyDay: AEST in winter', sydneyDay(new Date('2026-07-01T14:30:00Z')) === '2026-07-02' && sydneyDay(new Date('2026-07-01T13:59:00Z')) === '2026-07-01');

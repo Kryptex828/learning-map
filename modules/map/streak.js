@@ -5,7 +5,8 @@ const DAY = 864e5;
 export const GOAL = 3; // sessions a week
 // Days until a finished session is due for recall: after the session, then after each good review. The last gap repeats.
 // shortcut: fixed gaps, the same for every session; replace with a real scheduler if reviews come due too early or late.
-export const GAPS = [3, 10, 30, 90];
+export const GAPS = [7, 30, 90];
+export const RECALL = 5; // sessions in the day's one recall sitting
 const ms = (ymd) => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10));
 
 export const sydneyDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
@@ -41,3 +42,7 @@ export function dueList(nodes, today = sydneyDay()) {
   const first = due.filter((n, i) => due.findIndex((m) => m.track === n.track) === i);
   return [...first, ...due.filter((n) => !first.includes(n))];
 }
+
+// Today's sitting. One logged review today finishes it, so the rest of the backlog never asks for more.
+export const recallToday = (nodes, today = sydneyDay()) => (nodes.some((n) => n.reviews?.includes(today))
+  ? { done: true, list: [] } : { done: false, list: dueList(nodes, today).slice(0, RECALL) });

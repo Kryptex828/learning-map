@@ -2,7 +2,7 @@
 import { open, forModule, meta, persist, usage } from './core/store.js';
 import * as backup from './core/backup.js';
 
-export const APP = { name: 'app', version: '1.6.0', user: 'me' };
+export const APP = { name: 'app', version: '1.7.0', user: 'me' };
 const $ = (s) => document.querySelector(s);
 export const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
@@ -213,6 +213,8 @@ export async function boot({ name, version, user } = {}) {
   $('#back').addEventListener('click', () => history.back());
   history.scrollRestoration = 'manual';
   addEventListener('hashchange', route);
+  // An installed app stays in memory: redraw on reopen, so the day and map.json are current.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) route(); });
   await route();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(() => {});
