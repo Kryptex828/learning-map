@@ -240,5 +240,16 @@
   ["At 32%, how much pre-tax pay buys a $3,000 item?", "About $4,400", "$3,960", "$3,000", "About $2,040", "$3,000 ÷ 0.68."],
   ["A savings account pays 4.8% and you pay 32% tax on it. After-tax return?", "About 3.3%", "4.8%", "About 1.5%", "About 6.3%", "4.8 × 0.68."],
   ["Why can paying down a 6% home loan beat that account?", "Interest saved is not taxed and the 6% is higher", "Loan payments are tax deductible", "The money is easier to get back", "Loan rates never change", "This is for a non-deductible loan, such as on your own home."],
-  ["What does the rate comparison leave out?", "Access to the money", "Tax on savings interest", "The size of the loan rate", "The savings rate", "Money in a loan is only reachable through redraw or an offset."]]}
+  ["What does the rate comparison leave out?", "Access to the money", "Tax on savings interest", "The size of the loan rate", "The savings rate", "Money in a loan is only reachable through redraw or an offset."]]},
+"jd-s4": {"points": [
+  "Affect heuristic: 'how do I feel about it?' quietly replaces 'how risky is it?'.",
+  "Benefit and risk are separate facts, but liking something makes it seem safer.",
+  "Dread: uncontrollable, unfamiliar, many-at-once risks feel bigger than common ones with a higher toll.",
+  "Explain a risk in four parts: count, what it means, what we don't know, what happens next."],
+ "cards": [
+  ["The affect heuristic replaces 'how risky is it?' with what?", "How do I feel about it?", "How often does it happen?", "Who is responsible for it?", "What did it cost last time?", "The swap happens without you noticing."],
+  ["People hear only that a technology has high benefits. How does its risk seem to them?", "Lower", "Higher", "Unchanged", "Impossible to guess", "Liking it fills the gap, though nothing was said about risk."],
+  ["Which risk tends to feel bigger than its toll?", "A rare plane crash", "Daily driving", "A slow health problem", "A trip on the stairs", "It is uncontrollable and harms many at once."],
+  ["A protective device can fail without anyone noticing. What limits the exposure?", "A check that finds the failure", "Knowing it could happen", "A low average risk", "An experienced crew", "Until the check, the protection may be missing."],
+  ["You give a manager only the count of affected aircraft. What is the problem?", "They fill in the meaning with a feeling", "Counts are harder than percentages", "Counts are always misleading", "Managers only need the average", "Add the meaning, the unknowns and the next step."]]}
 }
