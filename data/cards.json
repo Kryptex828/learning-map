@@ -229,5 +229,16 @@
   ["What is confirmation bias?", "Favouring evidence that fits your view", "Believing everything you are told", "Remembering only recent events", "Following the group", "Contrary evidence gets a harder test."],
   ["A late test contradicts your claim. What is the symmetry test?", "Would I question it this hard if it agreed?", "Did both channels fail the same way?", "Do two people agree with me?", "Is the test cheaper to repeat?", "It exposes a double standard."],
   ["Which should steer the next choice?", "Future costs and benefits only", "Money already spent", "Effort already spent", "How it will look to change course", "Sunk costs are gone either way."],
-  ["When should you decide what would change your mind?", "Before seeing the result", "After seeing the result", "Only if challenged", "After sign-off", "Afterwards the bar tends to move."]]}
+  ["When should you decide what would change your mind?", "Before seeing the result", "After seeing the result", "Only if challenged", "After sign-off", "Afterwards the bar tends to move."]]},
+"fl-s7": {"points": [
+  "Opportunity cost is the value of the best alternative you give up.",
+  "A dollar not spent is worth more than a dollar earned, because no tax comes out of a saving.",
+  "Savings interest is taxed. Interest avoided on a non-deductible loan is not, so compare after tax.",
+  "Also compare risk and access: can you get the money back?"],
+ "cards": [
+  ["What is opportunity cost?", "The best alternative you give up", "All the alternatives added together", "The price on the receipt", "The interest on a loan", "Only the next best use counts."],
+  ["At 32%, how much pre-tax pay buys a $3,000 item?", "About $4,400", "$3,960", "$3,000", "About $2,040", "$3,000 ÷ 0.68."],
+  ["A savings account pays 4.8% and you pay 32% tax on it. After-tax return?", "About 3.3%", "4.8%", "About 1.5%", "About 6.3%", "4.8 × 0.68."],
+  ["Why can paying down a 6% home loan beat that account?", "Interest saved is not taxed and the 6% is higher", "Loan payments are tax deductible", "The money is easier to get back", "Loan rates never change", "This is for a non-deductible loan, such as on your own home."],
+  ["What does the rate comparison leave out?", "Access to the money", "Tax on savings interest", "The size of the loan rate", "The savings rate", "Money in a loan is only reachable through redraw or an offset."]]}
 }
