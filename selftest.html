@@ -10,6 +10,7 @@ import { check, rules } from './core/form.js';
 import { open, forModule, meta } from './core/store.js';
 import { results as streakResults } from './modules/map/streak.test.mjs';
 import { results as layoutResults } from './modules/map/layout.test.mjs';
+import { results as deckResults } from './modules/map/deck.test.mjs';
 
 const out = []; let pass = 0, fail = 0;
 const crash = (m) => { document.getElementById('result').textContent = out.join('\n') + '\nCRASH ' + m; console.log('SELFTEST CRASH ' + m); };
@@ -29,7 +30,8 @@ const e = check({ n: '', amt: '12,5x' }, { n: [rules.required('need')], amt: [ru
 t('form rules: required and amount', e.n === 'need' && e.amt === 'bad' && !check({ amt: '12,50' }, { amt: [rules.amount('bad')] }).amt);
 
 // ---- streak rules (learning map)
-for (const [name, ok] of [...streakResults(), ...layoutResults()]) t(name, ok);
+const [cards, mapData] = await Promise.all(['data/cards.json', 'data/map.json'].map(async (f) => (await fetch(f)).json()));
+for (const [name, ok] of [...streakResults(), ...layoutResults(), ...deckResults(cards, mapData)]) t(name, ok);
 // ---- storage (kit)
 await open(['t1', 't2'], { name: 'selftest-' + Date.now() });
 const s = forModule('t1');
@@ -71,7 +73,7 @@ const tab = async (name, sel) => { fr.contentWindow.location.hash = '#/' + name;
 await until(() => d().querySelector('.home') && fr.contentWindow.navigator.serviceWorker.controller); // first run: the service worker claims the page and reloads it once
 await sleep(1000); await until(() => d().querySelector('.home'));
 const data = await (await fetch('data/map.json')).json();
-t('app boots on Home, with Home, Map and Settings tabs', [...d().querySelectorAll('.nav a')].map((a) => a.textContent).join() === 'Home,Map,Settings' && !!d().querySelector('.nav a[aria-current=page][href="#/home"]'));
+t('app boots on Home, with Home, Map, Memory and Settings tabs', [...d().querySelectorAll('.nav a')].map((a) => a.textContent).join() === 'Home,Map,Memory,Settings' && !!d().querySelector('.nav a[aria-current=page][href="#/home"]'));
 const next = data.nodes.find((n) => n.id === data.next);
 const st = await import('./modules/map/streak.js');
 const sitting = st.recallToday(data.nodes);
@@ -194,6 +196,27 @@ await tab('home/' + data.tracks[1].id, '.course'); d().querySelectorAll('details
 t('200% text: a course page fits at 360 px', fits().length === 0 && d().documentElement.scrollWidth <= 360, fits().join(' | '));
 await tab('map', '.node');
 t('200% text: node text stays inside its card', [...d().querySelectorAll('.node')].every((b) => b.querySelector('.n-txt').getBoundingClientRect().height <= b.clientHeight));
+d().documentElement.style.fontSize = '';
+// ---- memory
+const finished = data.nodes.filter((n) => n.status === 'done');
+const frameFits = () => d().documentElement.scrollWidth <= 360 && smallOn().length === 0;
+await tab('memory', '.mem');
+t('memory: lists every finished session, targets and width fine', d().querySelectorAll('.mem .row-open').length === finished.length && frameFits(), smallOn().join(' | '));
+t('memory: every finished session has cards (add them to data/cards.json)', finished.every((n) => cards[n.id]), finished.filter((n) => !cards[n.id]).map((n) => n.id).join());
+d().querySelector('.mem .row-open').click(); await until(() => d().querySelector('.points'));
+t('memory: a session shows its key points and a way to the cards', d().querySelectorAll('.points li').length === cards[finished.find((n) => fr.contentWindow.location.hash.endsWith(n.id)).id].points.length && frameFits());
+d().querySelector('.mem a.btn').click(); await until(() => d().querySelector('.opt'));
+t('cards: four answers, none marked before you pick', d().querySelectorAll('.opt').length === 4 && !d().querySelector('[data-mark]') && !d().querySelector('#next') && frameFits(), smallOn().join(' | '));
+d().querySelector('.opt').click(); await sleep(50);
+const picked = () => d().querySelector('.mem').textContent;
+t('cards: picking marks the right answer and says why', d().querySelectorAll('[data-mark="right"]').length === 1 && /^(Right\.|Not quite\.) .+/.test(d().querySelector('.verdict').textContent) && !!d().querySelector('#next'));
+const before = picked(); d().dispatchEvent(new fr.contentWindow.Event('visibilitychange')); await sleep(400);
+t('cards: reopening the app keeps your place', picked() === before);
+for (let i = 0; i < 20 && d().querySelector('#next'); i++) { d().querySelector('#next').click(); await sleep(30); d().querySelector('.opt')?.click(); await sleep(30); }
+t('cards: ends on a score', /\d of \d right/.test(d().querySelector('.mem .q').textContent) && !!d().querySelector('#again'));
+await tab('memory/mix', '.opt'); t('cards: mixed deck has 10', /Card 1 of 10/.test(picked()));
+d().documentElement.style.fontSize = '200%'; await sleep(100);
+t('200% text: a flashcard fits at 360 px', d().documentElement.scrollWidth <= 360, String(d().documentElement.scrollWidth));
 d().documentElement.style.fontSize = '';
 await tab('settings', '#haptics');
 t('settings page has theme but no backup section (no data on the phone)', /Theme/.test(d().querySelector('#view').textContent) && !/backup/i.test(d().querySelector('#view').textContent));

@@ -1,0 +1,233 @@
+{
+"ss-s0": {"points": [
+  "A function is the outcome that must be achieved. An architecture is the hardware and software that achieves it. Think about the function first.",
+  "A functional hazard assessment (FHA) asks what happens if a function is lost, incorrect or untimely, at aircraft level.",
+  "A failure chain runs: failure condition, aircraft response, crew response, operational consequence.",
+  "Flap asymmetry is usually more severe than losing flap extension, because controllability may be threatened."],
+ "cards": [
+  ["Which of these is a function, not an architecture?", "Prevent asymmetric deployment", "A wing-tip brake", "A flap control computer", "A position sensor", "A function is an outcome. The others are hardware that may achieve it."],
+  ["What does an FHA ask first?", "What happens to the aircraft if a function is lost, wrong or untimely", "Which component is most likely to fail", "How often each actuator needs replacing", "Which supplier built the failed part", "Start with the aircraft effect, then work down to components."],
+  ["Flaps 20 is reached when Flaps 15 was commanded. Which failure type is this?", "Function incorrect", "Function absent", "Function untimely", "Latent failure", "The function happened, but the wrong way."],
+  ["Why is flap asymmetry usually classed higher than loss of flap extension?", "It can roll and yaw the aircraft and threaten control", "It always needs a longer runway", "It is more likely to happen", "The crew cannot notice it", "Loss of extension mostly costs performance. Asymmetry attacks controllability."],
+  ["Which is a consequential effect of a flap failure, not a direct one?", "Higher crew workload", "Flaps not in the commanded position", "Slats not in the commanded position", "No lift augmentation from the flaps", "The direct effect is the wrong configuration. What follows from it is consequential."]]},
+"ss-m1-s1": {"points": [
+  "A system boundary is chosen to answer an engineering question, so different analyses can draw it differently.",
+  "A hardware boundary suits design and FMEA. A functional boundary suits FHA, requirements and certification reasoning.",
+  "The pilot and the atmosphere are outside the high-lift system. A system can depend on something without owning it.",
+  "Hardware moving correctly does not prove the aircraft got the capability it needed."],
+ "cards": [
+  ["What should decide where a system boundary is drawn?", "The engineering question being answered", "The physical size of the hardware", "Which department owns each part", "The supplier's drawing tree", "Boundaries are tools for analysis, so they follow the purpose."],
+  ["Which boundary is most useful for an FHA?", "Functional: the lift and drag effects on the aircraft", "Hardware: only the actuators and sensors", "Physical: only what sits inside the wing", "Contractual: only the supplier's scope", "An FHA reasons about capability, not parts."],
+  ["Where does the pilot sit relative to the high-lift system?", "Outside it, in the operational environment", "Inside it, as the controller", "Inside it, only in manual flight", "Nowhere in the safety assessment", "Pilot actions are still considered in the assessment, just outside the boundary."],
+  ["How does the atmosphere relate to the high-lift system?", "The system depends on it but does not include it", "It is part of the system", "It is irrelevant to the analysis", "It is a subsystem of the flaps", "Depending on something is not the same as owning it."],
+  ["The flaps move exactly as driven. Has the function necessarily succeeded?", "No, only if the needed aircraft capability is delivered", "Yes, movement is the function", "Yes, if no fault is annunciated", "No, unless the pilot confirms it", "Function outranks hardware."]]},
+"ss-m2-s1": {"points": [
+  "A wing optimised for cruise wants low drag. Take-off and landing want high lift and low stall speed.",
+  "High-lift devices let one wing meet both needs by changing its shape for each flight phase.",
+  "Without them, approach speed, landing energy, runway length and brake demand all rise.",
+  "Drag is useful on approach: it helps the aircraft descend without speeding up and fly a stable path."],
+ "cards": [
+  ["What problem does a high-lift system solve?", "Conflicting wing needs in cruise and at low speed", "Lack of engine thrust in cruise", "Poor roll control at altitude", "Fuel balance between wings", "Extra lift is the mechanism. The problem is the conflict between flight phases."],
+  ["Which does a cruise-optimised wing favour?", "Low drag", "High maximum lift", "Short runway use", "Low stall speed", "Cruise is about efficiency."],
+  ["Without high-lift devices, what happens to landing kinetic energy?", "It rises a lot, because approach speed rises", "It falls, because drag is lower", "It is unchanged", "It depends only on weight", "Energy goes with speed squared."],
+  ["Why can drag help during landing?", "It lets the aircraft descend without accelerating", "It lowers the stall speed", "It raises engine efficiency", "It removes the need for brakes", "Drag also supports a stable approach and an accurate touchdown."],
+  ["Which question shows system thinking?", "What stakeholder problem is this system solving?", "What does this component do?", "How much does this actuator weigh?", "Who makes this sensor?", "Start from the need, then the parts."]]},
+"rm-s1": {"points": [
+  "When λt is small, probability is about λ × t.",
+  "AND gate: multiply (all must fail). OR gate: add (any one is enough).",
+  "A more negative exponent means less likely. 1×10⁻⁸ does not meet 1×10⁻⁹.",
+  "Redundancy only works if the failures are independent. A common cause can dominate the sum."],
+ "cards": [
+  ["Two independent pumps, each 1×10⁻⁴ per hour, both must fail. 1-hour flight?", "1×10⁻⁸", "2×10⁻⁴", "2×10⁻⁸", "1×10⁻¹⁶", "AND gate: multiply."],
+  ["Does 1×10⁻⁸ meet a target of 1×10⁻⁹ or less?", "No, it is 10 times too likely", "Yes, it is 10 times better", "Yes, they are equivalent", "Only for a 1-hour flight", "The exponent must be −9 or more negative."],
+  ["How do you combine probabilities at an OR gate (small values)?", "Add them", "Multiply them", "Take only the larger one", "Average them", "Any one failure is enough, so the chances add."],
+  ["Three pumps (1×10⁻¹²) OR a shared reservoir crack (1×10⁻⁷). Total?", "About 1×10⁻⁷", "About 1×10⁻¹⁹", "About 1×10⁻¹²", "About 5×10⁻⁸", "The common cause dominates and cancels the redundancy."],
+  ["What does redundancy depend on?", "The channels failing independently", "The channels being identical", "Both channels sharing one supply", "A short design life", "Anything shared can take out all channels at once."]]},
+"rm-s2": {"points": [
+  "The target applies to the top event, not to each branch.",
+  "Per flight hour = whole-flight probability ÷ flight length.",
+  "A single failure stays the same per hour. An AND of two grows with flight length.",
+  "For a latent (hidden) failure, exposure time is the check interval.",
+  "AC 25.1309-1B limit for a significant latent failure: λ × exposure ≤ 1/1000."],
+ "cards": [
+  ["What is the exposure time of a latent failure?", "The interval until it is checked", "The length of one flight", "The time to repair it", "The design life of the aircraft", "It stays hidden until a check finds it."],
+  ["What does a safety target apply to?", "The top event (the failure condition)", "Each branch on its own", "The most likely basic event", "Only the latent branch", "Branches that pass on their own can fail together."],
+  ["9×10⁻¹⁰ plus 4×10⁻¹⁰ against a 1×10⁻⁹ target?", "1.3×10⁻⁹, fails", "1.3×10⁻⁹, passes", "36×10⁻²⁰, passes", "9×10⁻¹⁰, passes", "Same exponent: add the front numbers, then compare."],
+  ["A 1×10⁻⁴ per hour standby is latent and checked every 500 h. Its probability of being failed by the check?", "5×10⁻²", "1×10⁻⁴", "2×10⁻⁷", "5×10⁻⁶", "λ × T = 1×10⁻⁴ × 500 = 5×10⁻², far over 1/1000."],
+  ["How does flight length affect the per-hour result of an AND of two evident failures?", "It grows with flight length", "It stays constant", "It shrinks with flight length", "It drops to zero", "Each factor grows with time, and you only divide by time once."]]},
+"rm-s3": {"points": [
+  "Budget: target minus the other branches is what is left for this branch.",
+  "Near the limit, small branches matter.",
+  "Maximum check interval: solve branch × T ≤ what is left.",
+  "Prefer making a failure evident (monitoring) over very short check intervals."],
+ "cards": [
+  ["The target is 1×10⁻⁹ and another branch already uses 3×10⁻¹⁰. What is left?", "7×10⁻¹⁰", "1.3×10⁻⁹", "3×10⁻¹⁹", "1×10⁻⁹", "Budget = target minus the other branches."],
+  ["A branch grows as 2×10⁻¹⁰ × T and 7×10⁻¹⁰ is left. Longest check interval?", "3.5 h", "35 h", "14 h", "0.3 h", "T ≤ 7 ÷ 2 = 3.5."],
+  ["Which is usually the better fix for a significant latent failure?", "Monitor it so it becomes evident", "Lengthen the check interval", "Lower the target", "Move it to another branch", "25.1309 asks to eliminate significant latent failures where practical."],
+  ["What does monitoring change in the calculation?", "Exposure drops from the check interval to about one flight", "The failure rate becomes zero", "The AND gate becomes an OR gate", "The target becomes looser", "An evident failure cannot sit hidden for hundreds of hours."],
+  ["How do you get a latent failure's probability from λ and check interval T?", "Multiply λ by T", "Divide λ by T", "Divide T by λ", "Add λ and T", "Probability ≈ λ × exposure time."]]},
+"rm-s4": {"points": [
+  "A random failure within interval T is hidden for T/2 on average.",
+  "Full T is the conservative worst case. Average T/2 is what per-flight-hour targets use.",
+  "The two differ by exactly a factor of 2.",
+  "A monitor can fail too: the standby is hidden again if the monitor has failed and then the standby fails."],
+ "cards": [
+  ["On average, how long is a random failure hidden between checks T apart?", "T/2", "T", "2T", "One flight", "It is equally likely to happen at any point in the interval."],
+  ["Which exposure is conservative?", "The full interval T", "T/2", "One flight", "T/4", "It assumes the failure happens just after a check."],
+  ["Switching from full T to average exposure changes the result by?", "Exactly a factor of 2", "A factor of 10", "Nothing", "A factor of T", "Useful as a sanity check."],
+  ["Averaging the exposure fixes a bad latent design. True?", "No, only a design change such as monitoring does", "Yes, it halves the problem away", "Yes, if the target is per hour", "No, but a longer interval would", "A factor of 2 rarely rescues a large miss."],
+  ["When is a monitored standby hidden again?", "When the monitor has failed and the standby then fails", "Whenever the standby fails", "Never, once monitored", "Only during maintenance", "The monitor failure is itself often latent."]]},
+"rm-s5": {"points": [
+  "In a monitor tree, the latent branch needs both the monitor and the standby to be failed.",
+  "Latent limit (AC 25.1309-1B): λ × full T ≤ 1×10⁻³, checked separately for each significant latent failure.",
+  "Check both the 1×10⁻⁹ target and the latent limit. The tighter one sets the check interval."],
+ "cards": [
+  ["Monitor failure rate 1×10⁻⁶ per hour. Longest interval under the 1×10⁻³ latent limit?", "1,000 h", "100 h", "3,000 h", "10,000 h", "1×10⁻⁶ × T ≤ 1×10⁻³."],
+  ["The tree allows 3,000 h and the latent limit allows 1,000 h. What interval?", "1,000 h", "3,000 h", "2,000 h", "4,000 h", "The tighter constraint wins."],
+  ["Which time does the latent limit use?", "The full interval T", "T/2", "One flight", "Half a flight", "The tree uses the average. The limit uses the full interval."],
+  ["(8×10⁻⁵) × (8×10⁻⁵) =", "6.4×10⁻⁹", "1.6×10⁻⁹", "6.4×10⁻¹⁰", "1.6×10⁻¹⁰", "Multiply the fronts (64), add the exponents (−10)."]]},
+"rm-s6": {"points": [
+  "With a monitor and standby, the standby is only hidden if the monitor failed first.",
+  "Multiplying both λ × T/2 counts both failure orders, so it overestimates.",
+  "Conservative model passes: stop. Conservative model fails: inconclusive, so refine it or change the design."],
+ "cards": [
+  ["Why does the simple product overestimate when order matters?", "It counts both failure orders", "It ignores the flight length", "It uses the full interval", "It drops the OR gate", "Only one order actually leaves the failure hidden."],
+  ["A conservative model passes the target. What next?", "Stop: the real design passes too", "Refine it with a Markov model", "Redesign anyway", "Halve the check interval", "The truth can only be better."],
+  ["A conservative model fails the target. What does it tell you?", "Nothing final: refine or change the design", "The design definitely fails", "The design definitely passes", "The target is wrong", "The model may be overstating the risk."],
+  ["Can the latent limit pass while the 1×10⁻⁹ target fails?", "Yes, so always check both", "No, the limit covers the target", "No, the target covers the limit", "Only on long flights", "They test different things."]]},
+"rm-s7": {"points": [
+  "The MMEL lists items that may be inoperative. An operator's MEL may not be less restrictive.",
+  "Rectification categories: A as stated, B 3 days, C 10 days, D 120 days.",
+  "An item known failed at take-off has probability 1 in the dispatch tree.",
+  "Catastrophic guide (CS-MMEL): T_max = 1×10⁻⁹ ÷ (PF × FR). PF is the per-hour probability with the item out, FR is the item's failure rate.",
+  "Round down to a standard category, no longer than C. The last standby for a catastrophic function is not a candidate."],
+ "cards": [
+  ["An item is known failed at take-off. Its branch probability?", "1", "λ × T/2", "λ × T", "0", "It has already happened."],
+  ["How long is a category C rectification interval?", "10 calendar days", "3 calendar days", "30 calendar days", "120 calendar days", "B is 3 days and D is 120 days."],
+  ["How may an operator's MEL differ from the MMEL?", "It may be more restrictive, not less", "It may be less restrictive if justified", "It must be identical", "It may add any item", "The MMEL is the outer limit."],
+  ["In T_max = 1×10⁻⁹ ÷ (PF × FR), what is PF?", "Failure-condition probability per hour with the item out", "The item's failure rate", "Share of fleet time with the item out", "The flight length", "FR is the failure rate of the item itself."],
+  ["The equation gives 100 days for a catastrophic case. What can you use?", "Category C, 10 days", "Category D, 120 days", "100 days exactly", "Category A with no limit", "The result is capped at category C."]]},
+"rm-s8d": {"points": [
+  "With one of three generators inoperative, two must still fail, so redundancy remains.",
+  "Dispatch budget: (hours dispatched × risk per hour) ÷ annual hours ≤ 1×10⁻⁹.",
+  "Redundancy remaining gives far more dispatch time than losing the last standby.",
+  "Limit uses the full T. Tree uses T/2."],
+ "cards": [
+  ["One of three generators (1×10⁻⁴ each) is inoperative. Top event per hour?", "1×10⁻⁸", "1×10⁻¹²", "1×10⁻⁴", "2×10⁻⁴", "The other two must both fail: AND of two."],
+  ["3,000 flight hours a year, dispatch risk 1×10⁻⁸. Maximum dispatched hours a year?", "300 h", "30 h", "3,000 h", "0.3 h", "h × 1×10⁻⁸ ÷ 3,000 ≤ 1×10⁻⁹."],
+  ["Write 1,500×10⁻¹¹ with one digit before the point.", "1.5×10⁻⁸", "1.5×10⁻¹¹", "1.5×10⁻¹⁴", "1.5×10⁻⁹", "Front shrinks by 3 places, exponent goes up by 3."],
+  ["Which pairing is right?", "Latent limit uses T, tree uses T/2", "Latent limit uses T/2, tree uses T", "Both use T", "Both use T/2", "Limit = Long (full). Tree = Typical (average)."]]},
+"rm-s9c": {"points": [
+  "Flap asymmetry not stopped needs the drive failure AND the protection failed.",
+  "Protection fails if the monitor OR the wing-tip brakes are hidden-failed.",
+  "A monitor self-test each flight shrinks its exposure. Then the brakes dominate.",
+  "Fix the biggest contributor first, then check the latent limit on each latent item."],
+ "cards": [
+  ["Protection needs both the monitor and the brakes working. Which gate gives 'protection fails'?", "OR", "AND", "NOT", "Voting 2 of 3", "Either one failing defeats the protection."],
+  ["The monitor gets a self-test every flight. What dominates now?", "The wing-tip brakes", "The monitor", "The flight length", "The common cause limit", "Only the brakes still have a long hidden time."],
+  ["Brakes λ = 1×10⁻⁶, monitor negligible, shaft λ = 1×10⁻⁵, target 1×10⁻⁹. Longest brakes interval using T/2?", "200 h", "1,000 h", "100 h", "2,000 h", "1×10⁻⁵ × 1×10⁻⁶ × T/2 ≤ 1×10⁻⁹ gives T ≤ 200."],
+  ["A latent limit result of exactly 1×10⁻³ is?", "A pass, with no margin", "A fail", "Not applicable", "A pass with large margin", "The limit is 'no more than' 1/1000."]]},
+"rm-s8": {"points": [
+  "A Markov model has states, linked by failure and repair rates.",
+  "Use it when a fault tree struggles: repair, check logic or order of failures.",
+  "Two-state unavailability is λ ÷ (λ + μ), about λ ÷ μ when λ is much smaller.",
+  "Repairable pair: system loss rate ≈ 2λ × λ × repair time.",
+  "The λT/2 shortcut errs high. It is fine when λT is small, and 36% high at λT = 1."],
+ "cards": [
+  ["Two pumps at 1×10⁻³ per hour, 10 h to repair. Rate of losing both?", "2×10⁻⁵ per hour", "1×10⁻⁵ per hour", "1×10⁻⁶ per hour", "2×10⁻³ per hour", "Either can fail first (2λ), then the other during the repair (λ × 10)."],
+  ["Steady-state unavailability with failure rate λ and repair rate μ?", "λ ÷ (λ + μ)", "μ ÷ (λ + μ)", "λ × μ", "λ + μ", "Time spent failed as a share of all time."],
+  ["Which way does λT/2 err against the exact periodic-check result?", "High, so it is conservative", "Low, so it is unsafe", "Either way at random", "It is exact", "A pass with the shortcut is a real pass."],
+  ["When is Markov analysis a good choice?", "Repair and order of failures matter", "There is a single failure", "Failures are all evident and independent", "No failure rates are known", "Those are what a static tree handles poorly."],
+  ["Halving repair time does what to a repairable pair's loss rate?", "Halves it", "Quarters it", "Doubles it", "Nothing", "Repair time is the exposure of the second failure."]]},
+"rm-s9": {"points": [
+  "Failures that cannot be shown independent count as a single failure.",
+  "Beta factor: a share β of the failure rate hits both channels at once. That part is not squared.",
+  "ZSA looks at installation in each zone. PRA looks at outside threats. CMA checks claimed independence, including maintenance and design errors.",
+  "Independence comes from partitioning, separation and isolation."],
+ "cards": [
+  ["Two channels at 1×10⁻⁵ each, β = 1%. Probability both fail?", "About 1×10⁻⁷", "About 1×10⁻¹⁰", "About 1×10⁻⁸", "About 1×10⁻¹²", "Common part = 0.01 × 1×10⁻⁵, which does not square."],
+  ["One technician mis-rigs both channels in one visit. Which analysis?", "CMA", "ZSA", "PRA", "Markov", "It would happen even with the channels on opposite wings."],
+  ["Two harnesses chafe at one shared clamp. Which analysis?", "ZSA", "PRA", "CMA", "FHA", "It comes from installation within a zone."],
+  ["A bird strike removes two sensors. Which analysis?", "PRA", "ZSA", "CMA", "FMEA", "The threat comes from outside the system."],
+  ["What can separation not protect against?", "A shared requirement error", "A local fire", "A chafed harness", "A fluid leak", "Both channels would faithfully do the wrong thing."]]},
+"fl-s1": {"points": [
+  "Tax is charged by slice. Your marginal rate applies only to the next dollar.",
+  "Average rate = total tax ÷ income, and it is lower than the marginal rate.",
+  "2026-27 resident tax-free threshold: $18,200. Figures change each 1 July, so check them live."],
+ "cards": [
+  ["What is your marginal tax rate?", "The rate on your next dollar", "Total tax divided by income", "The rate on your first dollar", "The rate on all of your income", "Only income in the top slice is taxed at it."],
+  ["Resident tax-free threshold for 2026-27?", "$18,200", "$30,000", "$45,000", "$6,000", "Check live each 1 July."],
+  ["On $100,000, income tax before the levy is about?", "$20,500", "$30,000", "$37,000", "$15,000", "$4,020 plus 30c for each dollar over $45,000."],
+  ["At a 30% marginal rate, how much of an extra $1,000 do you keep, ignoring the levy?", "$700", "$300", "$800", "$1,000", "30c of each dollar goes in tax."]]},
+"fl-s2": {"points": [
+  "Super guarantee is 12% for 2026-27, paid on top of salary.",
+  "Preservation age is 60 for people born after June 1964, and access also needs a condition of release.",
+  "Rule of 72: years to double ≈ 72 ÷ net return %.",
+  "A 1 percentage point fee gap over 30 years costs about 25% of the final balance."],
+ "cards": [
+  ["Super guarantee rate for 2026-27?", "12%", "11%", "11.5%", "9.5%", "It was 11.5% before."],
+  ["At 6% net, money doubles in about?", "12 years", "6 years", "17 years", "24 years", "72 ÷ 6."],
+  ["A 1 point higher fee over 30 years costs roughly what share of the ending balance?", "About 25%", "About 1%", "About 5%", "About 60%", "You lose the fee and all the growth it would have earned."],
+  ["Besides reaching preservation age, what do you need to access super?", "A condition of release, such as retiring", "Nothing else", "Your employer's approval", "20 years of contributions", "Age alone is not enough."]]},
+"fl-s3": {"points": [
+  "The Medicare levy is 2% of taxable income for most residents.",
+  "The surcharge (MLS) is extra, and applies above an income threshold with no private hospital cover.",
+  "2026-27 single threshold: $105,000, with tiers of 1%, 1.25% and 1.5%.",
+  "MLS income includes more than salary: fringe benefits, reportable super contributions and net investment losses."],
+ "cards": [
+  ["Who pays the Medicare levy surcharge?", "Higher earners without private hospital cover", "Every resident taxpayer", "Anyone with private hospital cover", "Only people who used a public hospital", "Both conditions must hold."],
+  ["The standard Medicare levy is?", "2% of taxable income", "1% of gross pay", "A flat $2,000", "5% of taxable income", "There is relief at low incomes."],
+  ["2026-27 MLS threshold for a single?", "$105,000", "$90,000", "$135,000", "$45,000", "Check live each 1 July."],
+  ["Which is added to get MLS income?", "Salary sacrificed into super", "The tax refund", "The tax-free threshold", "Employer super guarantee", "Reportable contributions count. The compulsory guarantee does not."]]},
+"fl-s4": {"points": [
+  "Withholding is a prepayment of an estimated tax. The tax return settles the difference.",
+  "A refund is your own money coming back, not a gain.",
+  "Wait for your income statement to show Tax ready before lodging.",
+  "Surprise bills often come from income with nothing withheld, such as side work or interest."],
+ "cards": [
+  ["What is PAYG withholding?", "A prepayment toward the year's tax", "The final tax you owe", "Money your employer holds until July", "A super contribution", "It goes to the ATO each pay."],
+  ["What is a tax refund?", "Your own overpaid money returned", "A bonus from the government", "Interest earned on your pay", "A deduction paid in cash", "A steady refund means you are over-withholding."],
+  ["What does the tax return do?", "Compares tax owed with tax already paid", "Sets next year's salary", "Calculates super guarantee", "Replaces the payslip", "The difference is the refund or bill."],
+  ["$5,000 of freelance income with nothing withheld, at 32%. Extra tax?", "$1,600", "$5,000", "$160", "$0", "It all lands on the return."]]},
+"fl-s5": {"points": [
+  "A deduction lowers taxable income, so it saves your marginal rate, not the whole cost.",
+  "An offset lowers the tax itself, dollar for dollar.",
+  "Work deductions: you paid and were not reimbursed, it relates to earning income, and you have a record.",
+  "Work from home fixed rate (2025-26): 70c an hour, needing actual hours and a bill for each expense type."],
+ "cards": [
+  ["A $1,000 deduction at 32% saves about?", "$320", "$1,000", "$680", "$32", "It reduces income, not tax."],
+  ["What is a tax offset?", "An amount taken straight off your tax", "An amount taken off your taxable income", "A refund of super", "A surcharge on high incomes", "Dollar for dollar, so worth more than a deduction of the same size."],
+  ["Which is not one of the three tests for a work deduction?", "The item cost more than $300", "You paid and were not reimbursed", "It relates directly to earning income", "You have a record", "Small items can be deductible too."],
+  ["Which does the work-from-home fixed rate not cover?", "Depreciation of a laptop or desk", "Internet", "Electricity and gas", "Stationery", "Equipment is claimed separately."],
+  ["What hours record does the fixed rate need?", "Actual hours for the whole year", "A four-week estimate", "A typical week", "None, a bill is enough", "A timesheet, roster or diary works."]]},
+"jd-s1": {"points": [
+  "Thinking can be automatic or deliberate. 'System 1 and 2' is a useful model, not two brain parts.",
+  "Expert snap judgment is recognition of stored patterns, not faster reasoning.",
+  "Trust intuition only where the environment is regular and practice had fast, clear feedback.",
+  "Confidence feels the same whether the intuition is good or not."],
+ "cards": [
+  ["When can you trust an expert's gut call?", "Regular environment plus fast, clear feedback", "Whenever they feel confident", "Whenever they have many years in the job", "Only for novel problems", "Kahneman and Klein's two conditions."],
+  ["What is expert snap judgment mostly?", "Recognising a stored pattern", "The same reasoning, faster", "Random guessing", "Calculation done unconsciously", "So it struggles with what has not been seen before."],
+  ["Why can't gut feel judge a 1 in a billion failure rate?", "There is no feedback to learn from", "The number is too small to write", "Experts avoid probabilities", "The environment changes hourly", "The event never happens to you, so you never get corrected."],
+  ["What does pattern matching tend to miss in a review?", "Plausible-looking errors and novel designs", "Obvious oddities", "Familiar mistakes", "Spelling errors", "Those need slow, deliberate checking."]]},
+"jd-s2": {"points": [
+  "Anchoring: the first number pulls the estimate. Warnings and rewards barely help.",
+  "Availability: things that are easy to recall seem more likely.",
+  "Representativeness: judging by resemblance and ignoring base rates. Counts help.",
+  "A blind reviewer, or building your estimate before seeing theirs, beats trying harder."],
+ "cards": [
+  ["A reviewer sees a draft value of 1×10⁻⁵ marked 'placeholder'. What happens?", "Their estimate still lands near it", "The warning removes the pull", "They always estimate far higher", "Nothing is affected", "That is anchoring."],
+  ["A recent event makes a failure mode feel likely. Which heuristic?", "Availability", "Anchoring", "Sunk cost", "Groupthink", "Ease of recall stands in for frequency."],
+  ["Calling something a trend from two vivid cases ignores what?", "The base rate", "The first number heard", "Money already spent", "The group's view", "Pull the count per flight hours first."],
+  ["Which best protects a review against anchoring?", "Form your estimate before seeing theirs", "Read their number carefully twice", "Promise yourself to be unbiased", "Offer a reward for accuracy", "Structure works where willpower does not."]]},
+"jd-s3": {"points": [
+  "Dissonance is the discomfort of a belief clashing with what you did or saw, and we reduce it by defending.",
+  "Confirmation bias favours evidence that fits. Motivated reasoning asks 'can I believe it?' or 'must I?'.",
+  "Sunk cost: only future costs and benefits should steer the next choice.",
+  "Fixes: the symmetry test, set change-my-mind criteria in advance, use a reviewer with no stake."],
+ "cards": [
+  ["What is confirmation bias?", "Favouring evidence that fits your view", "Believing everything you are told", "Remembering only recent events", "Following the group", "Contrary evidence gets a harder test."],
+  ["A late test contradicts your claim. What is the symmetry test?", "Would I question it this hard if it agreed?", "Did both channels fail the same way?", "Do two people agree with me?", "Is the test cheaper to repeat?", "It exposes a double standard."],
+  ["Which should steer the next choice?", "Future costs and benefits only", "Money already spent", "Effort already spent", "How it will look to change course", "Sunk costs are gone either way."],
+  ["When should you decide what would change your mind?", "Before seeing the result", "After seeing the result", "Only if challenged", "After sign-off", "Afterwards the bar tends to move."]]}
+}
