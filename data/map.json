@@ -430,9 +430,9 @@
     "fl-s7"
    ],
    "planned": false,
-   "completed": null,
+   "completed": "2027-01-01",
    "reviews": [],
-   "status": "available"
+   "status": "done"
   },
   {
    "id": "fl-s9",
@@ -444,7 +444,7 @@
    "planned": false,
    "completed": null,
    "reviews": [],
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "fl-s10",
