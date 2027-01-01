@@ -17,18 +17,13 @@ export function zoomAt(v, f, px, py, min) {
   const s = clamp(v.s * f, min, MAX);
   return { s, x: px - (px - v.x) * (s / v.s), y: py - (py - v.y) * (s / v.s) };
 }
-// Smallest move that brings a box fully into the free area between the course names (`head`) and the panel (`foot`).
-export function reveal(v, box, vp, foot = 0, head = 0) {
+// Smallest move that brings a box fully into the free area above the panel (`foot`).
+export function reveal(v, box, vp, foot = 0) {
   const shift = (a, b, lo, hi) => (a < lo || b - a > hi - lo ? lo - a : b > hi ? hi - b : 0);
   const l = box.x * v.s + v.x; const t = box.y * v.s + v.y;
-  return { s: v.s, x: v.x + shift(l, l + box.w * v.s, EDGE, vp.w - EDGE), y: v.y + shift(t, t + box.h * v.s, EDGE + head, vp.h - foot - EDGE) };
+  return { s: v.s, x: v.x + shift(l, l + box.w * v.s, EDGE, vp.w - EDGE), y: v.y + shift(t, t + box.h * v.s, EDGE, vp.h - foot - EDGE) };
 }
-const union = (boxes) => {
-  const x = Math.min(...boxes.map((b) => b.x)); const y = Math.min(...boxes.map((b) => b.y));
-  return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
-};
-
-export function attach(el, canvas, size, { foot = () => 0, head = () => 0, onChange = () => {} } = {}) {
+export function attach(el, canvas, size, { foot = () => 0, onChange = () => {} } = {}) {
   let v = { x: 0, y: 0, s: 1 }; let atFit = true; let dragged = false; let start = null;
   const pts = new Map();
   const vp = () => ({ w: el.clientWidth, h: el.clientHeight });
@@ -48,16 +43,8 @@ export function attach(el, canvas, size, { foot = () => 0, head = () => 0, onCha
     to(next) { set(next); },
     fit(glide = true) { set(fit(vp(), size, foot()), glide); atFit = true; },
     zoom(f) { const { w, h } = vp(); set(zoomAt(v, f, w / 2, (h - foot()) / 2, minS()), true); },
-    reveal(box, around = []) { // shows the neighbours too when they fit; the box itself always wins
-      const to = (from, b) => reveal(from, b, vp(), foot(), head() * v.s);
-      set(to(to(v, union([box, ...around])), box), true);
-    },
-    showAll(boxes) { // zooms out, never in, until every box is in the free area
-      const { w, h } = vp(); const u = union(boxes); const top = EDGE + head() * v.s; const room = h - foot() - EDGE - top;
-      const s = clamp(Math.min((w - EDGE * 2) / u.w, room / u.h), minS(), v.s);
-      set({ s, x: (w - u.w * s) / 2 - u.x * s, y: top + (room - u.h * s) / 2 - u.y * s }, true);
-    },
-    centre(box, s) { const { w, h } = vp(); set({ s, x: w / 2 - (box.x + box.w / 2) * s, y: (h - foot() + head() * s) / 2 - (box.y + box.h / 2) * s }, true); },
+    reveal(box) { set(reveal(v, box, vp(), foot()), true); },
+    centre(box, s) { const { w, h } = vp(); set({ s, x: w / 2 - (box.x + box.w / 2) * s, y: (h - foot()) / 2 - (box.y + box.h / 2) * s }, true); },
   };
 
   el.addEventListener('pointerdown', (e) => {
