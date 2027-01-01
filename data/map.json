@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29",
+ "generated": "2027-01-01",
  "tracks": [
   {
    "id": "course",
@@ -264,9 +264,9 @@
     "rm-s12"
    ],
    "planned": false,
-   "completed": null,
+   "completed": "2027-01-01",
    "reviews": [],
-   "status": "available"
+   "status": "done"
   },
   {
    "id": "rm-s14",
@@ -278,7 +278,7 @@
    "planned": false,
    "completed": null,
    "reviews": [],
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "rm-s15",
