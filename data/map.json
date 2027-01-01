@@ -548,9 +548,9 @@
     "jd-s4"
    ],
    "planned": false,
-   "completed": null,
+   "completed": "2027-01-01",
    "reviews": [],
-   "status": "available"
+   "status": "done"
   },
   {
    "id": "jd-s6",
@@ -562,7 +562,7 @@
    "planned": false,
    "completed": null,
    "reviews": [],
-   "status": "locked"
+   "status": "available"
   },
   {
    "id": "jd-s7",
