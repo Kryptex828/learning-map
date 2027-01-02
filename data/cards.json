@@ -251,5 +251,49 @@
   ["People hear only that a technology has high benefits. How does its risk seem to them?", "Lower", "Higher", "Unchanged", "Impossible to guess", "Liking it fills the gap, though nothing was said about risk."],
   ["Which risk tends to feel bigger than its toll?", "A rare plane crash", "Daily driving", "A slow health problem", "A trip on the stairs", "It is uncontrollable and harms many at once."],
   ["A protective device can fail without anyone noticing. What limits the exposure?", "A check that finds the failure", "Knowing it could happen", "A low average risk", "An experienced crew", "Until the check, the protection may be missing."],
-  ["You give a manager only the count of affected aircraft. What is the problem?", "They fill in the meaning with a feeling", "Counts are harder than percentages", "Counts are always misleading", "Managers only need the average", "Add the meaning, the unknowns and the next step."]]}
+  ["You give a manager only the count of affected aircraft. What is the problem?", "They fill in the meaning with a feeling", "Counts are harder than percentages", "Counts are always misleading", "Managers only need the average", "Add the meaning, the unknowns and the next step."]]},
+"jd-s5": {"points": [
+  "We judge gains and losses from where we stand now, not from total wealth.",
+  "Loss aversion: on average a loss weighs about twice as much as an equal gain.",
+  "Risk flip: cautious with sure gains, willing to gamble to avoid a sure loss.",
+  "Framing: the same fact worded as survival or as death can change the choice."],
+ "cards": [
+  ["On average, how does a loss compare with an equal gain?", "It weighs about twice as much", "It weighs about the same", "It weighs about half as much", "It weighs ten times as much", "A large review puts the average near 2."],
+  ["Facing a sure loss or a gamble to avoid it, what do most people do?", "Gamble", "Take the sure loss", "Refuse to choose", "Ask for more data", "Choices flip from cautious with gains to risky with losses."],
+  ["'90% survive' and '10% die' lead to different choices. What is this?", "Framing", "Anchoring", "Sunk cost", "Base-rate neglect", "The fact is the same and only the wording differs."],
+  ["A policy costs more for a lower excess. When is paying it most sensible?", "The higher excess would really hurt", "The insurer recommends it", "Claims are very rare for you", "You dislike any loss", "Cover losses you cannot easily absorb."],
+  ["A project is over budget. Which question resets the choice to stop or gamble?", "Would we fund this if we started today?", "How much have we spent so far?", "Who approved the project?", "How will stopping look?", "It drops the money already spent."]]},
+"rm-s12": {"points": [
+  "A minimal cut set is the smallest set of failures that is enough to cause the top event.",
+  "Order is how many failures are in the set. Order 1 is a single failure.",
+  "A catastrophic condition may not come from a single failure, however unlikely it is.",
+  "Reduce the tree to cut sets before using numbers, or a shared cause gets counted as if it were two."],
+ "cards": [
+  ["Top event = shaft breaks AND (monitor fails OR brake fails). What are the minimal cut sets?", "{shaft, monitor} and {shaft, brake}", "{shaft, monitor, brake}", "{shaft}, {monitor} and {brake}", "{monitor, brake}", "The OR gives two lists, and the AND adds the shaft to each."],
+  ["A single failure causes a catastrophic condition at 3×10⁻¹⁰ per hour. Is that acceptable?", "No, it is a single failure", "Yes, it is under 1×10⁻⁹", "Yes, if it is checked yearly", "Only if it is latent", "The single-failure rule applies whatever the number is."],
+  ["Both legs of an AND gate use the same power bus. What is hidden in the tree?", "The bus alone is a cut set", "The bus fails twice as often", "Nothing, AND covers it", "The legs become more independent", "One failure takes out both legs."],
+  ["Multiplying two legs that share a bus gives what kind of answer?", "Too low, the unsafe direction", "Too high, the safe direction", "Exactly right", "Always zero", "The shared failure should be counted once, not squared."],
+  ["{A} is a cut set. What about {A, B}?", "It is not minimal, so cross it out", "It is a second minimal cut set", "It replaces {A}", "It is an order 1 set", "A is already enough by itself."]]},
+"rm-s13": {"points": [
+  "A latent failure is not detected or announced when it happens.",
+  "It is significant if, with one or more other failures or events, it leads to a hazardous or catastrophic condition.",
+  "First choice: eliminate it with reliable monitoring and a crew indication.",
+  "If that is not practical, shorten the hidden time by design, such as a power-up test, before relying on long scheduled checks."],
+ "cards": [
+  ["What makes a latent failure significant?", "With other failures it can be hazardous or catastrophic", "It lasts more than one flight", "It costs a lot to repair", "It happens often", "Hidden and serious in combination: both parts are needed."],
+  ["A standby generator fails and a caution light comes on. Is the failure latent?", "No, it is announced", "Yes, it is a standby item", "Yes, until it is repaired", "Only on long flights", "Latent means nobody is told."],
+  ["What is the first choice for a significant latent failure?", "Eliminate it with monitoring", "Check it every 2,000 hours", "Accept it if it is rare", "Add a note to the manual", "A failure that is announced is no longer hidden."],
+  ["Monitoring is not practical. What comes next?", "A power-up or first-flight test", "A long scheduled check", "A lower failure rate on paper", "No action", "Design should keep the hidden time short."],
+  ["A self-test checks only the electronics of a device with a mechanical drive. What is left?", "A hidden mechanical failure", "Nothing, the test passed", "A hidden software failure only", "A single failure", "A test clears only the parts it exercises."]]},
+"fl-s8": {"points": [
+  "Real return is roughly the nominal return minus inflation.",
+  "Tax is charged on the nominal interest, not on the real gain.",
+  "After tax and inflation, a deposit may barely grow in buying power.",
+  "Inflation hurts cash savers and helps people with fixed-rate debt."],
+ "cards": [
+  ["A deposit pays 5%, tax on interest is 32% and inflation is 2.5%. What happens to buying power?", "It grows about 0.9% a year", "It grows about 2.5% a year", "It shrinks about 0.9% a year", "It grows about 3.4% a year", "5% × 0.68 = 3.4% after tax, less 2.5% inflation."],
+  ["What is interest taxed on?", "The full nominal interest", "Only the part above inflation", "The deposit plus interest", "The real return", "Tax ignores inflation, so the real return shrinks twice."],
+  ["Why does inflation help someone with fixed-rate debt?", "The debt stays fixed while prices and wages tend to rise", "The bank lowers the balance", "Interest becomes tax free", "House prices always rise", "The debt is repaid in dollars that are worth less."],
+  ["Inflation is 2.5% a year. What will $100 held as cash buy in 20 years, in today's money?", "About $61 worth", "About $95 worth", "About $50 worth", "About $100 worth", "100 ÷ 1.025²⁰ is about 61."],
+  ["A projection shows a big balance in 30 years. What should you ask first?", "Is that after fees, tax and inflation?", "Who drew the chart?", "Is the number rounded?", "Is it paid monthly?", "A nominal figure overstates what the money will buy."]]}
 }
