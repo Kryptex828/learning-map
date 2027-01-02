@@ -21,7 +21,7 @@ function tree(bg, i) {
   const and = (x, y, s, f) => `<path d="M${x - s} ${y + s}V${y}A${s} ${s} 0 0 1 ${x + s} ${y}V${y + s}Z" fill="${f}"/>`;
   const or = (x, y, s, f) => `<path d="M${x - s} ${y + s}C${x - s} ${r1(y - s * 0.1)} ${r1(x - s * 0.5)} ${r1(y - s * 0.7)} ${x} ${r1(y - s * 1.1)}C${r1(x + s * 0.5)} ${r1(y - s * 0.7)} ${x + s} ${r1(y - s * 0.1)} ${x + s} ${y + s}C${r1(x + s * 0.5)} ${r1(y + s * 0.6)} ${r1(x - s * 0.5)} ${r1(y + s * 0.6)} ${x - s} ${y + s}Z" fill="${f}"/>`;
   const event = (x, y, s, f) => `<circle cx="${x}" cy="${y}" r="${s}" fill="${f}"/>`;
-  const kids = 2 + (i % 3); const s = [0, 0, 13, 10, 8][kids];
+  const kids = i < 18 ? 2 + (i % 3) : 5; const s = [0, 0, 13, 10, 8, 7][kids]; // the small trees repeat after 18
   const xs = Array.from({ length: kids }, (_, k) => r1(50 + (k - (kids - 1) / 2) * (84 / kids)));
   const lap = Math.floor(i / 3); const hot = (i * 2 + 1 + lap) % kids;
   const lines = `<path d="M50 -2V20M50 40V53M${xs[0]} 53H${xs.at(-1)}${xs.map((x) => `M${x} 53V102`).join('')}" fill="none" stroke="#7FD9BD" stroke-width="2.4" stroke-linecap="square"/>`;
