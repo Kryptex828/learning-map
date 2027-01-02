@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01",
+ "generated": "2027-01-02",
  "tracks": [
   {
    "id": "course",
@@ -16,6 +16,22 @@
   {
    "id": "jd",
    "title": "Judgment and decisions"
+  },
+  {
+   "id": "hab",
+   "title": "Habits and motivation"
+  },
+  {
+   "id": "inf",
+   "title": "Influence and persuasion"
+  },
+  {
+   "id": "ppl",
+   "title": "People and relationships"
+  },
+  {
+   "id": "eco",
+   "title": "Economics for decisions"
   }
  ],
  "nodes": [
@@ -495,6 +511,30 @@
    "status": "locked"
   },
   {
+   "id": "fl-s14",
+   "title": "S14 Insurance inside super",
+   "track": "fin",
+   "prereqs": [
+    "fl-s13"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "fl-s15",
+   "title": "S15 Risk, diversification and index funds",
+   "track": "fin",
+   "prereqs": [
+    "fl-s14"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
    "id": "jd-s1",
    "title": "S1 Two modes of thinking",
    "track": "jd",
@@ -582,6 +622,222 @@
    "track": "jd",
    "prereqs": [
     "jd-s7"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "hab-s1",
+   "title": "S1 How habits form",
+   "track": "hab",
+   "prereqs": [
+    "jd-s8"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "hab-s2",
+   "title": "S2 If-then plans and your surroundings",
+   "track": "hab",
+   "prereqs": [
+    "hab-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "hab-s3",
+   "title": "S3 Motivation and giving up",
+   "track": "hab",
+   "prereqs": [
+    "hab-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "inf-s1",
+   "title": "S1 Six principles of influence",
+   "track": "inf",
+   "prereqs": [
+    "hab-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "inf-s2",
+   "title": "S2 Social proof and peer pressure",
+   "track": "inf",
+   "prereqs": [
+    "inf-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "inf-s3",
+   "title": "S3 Sales tactics from the buyer's seat",
+   "track": "inf",
+   "prereqs": [
+    "inf-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "inf-s4",
+   "title": "S4 Selling honestly",
+   "track": "inf",
+   "prereqs": [
+    "inf-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "inf-s5",
+   "title": "S5 Propaganda and public opinion",
+   "track": "inf",
+   "prereqs": [
+    "inf-s4"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ppl-s1",
+   "title": "S1 How we judge other people",
+   "track": "ppl",
+   "prereqs": [
+    "inf-s5"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ppl-s2",
+   "title": "S2 Attachment in adults",
+   "track": "ppl",
+   "prereqs": [
+    "ppl-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ppl-s3",
+   "title": "S3 Personality",
+   "track": "ppl",
+   "prereqs": [
+    "ppl-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ppl-s4",
+   "title": "S4 In-groups and teams",
+   "track": "ppl",
+   "prereqs": [
+    "ppl-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "ppl-s5",
+   "title": "S5 Building and keeping friendships",
+   "track": "ppl",
+   "prereqs": [
+    "ppl-s4"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "eco-s1",
+   "title": "S1 Behavioural economics",
+   "track": "eco",
+   "prereqs": [
+    "ppl-s5"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "eco-s2",
+   "title": "S2 Game theory and negotiation",
+   "track": "eco",
+   "prereqs": [
+    "eco-s1"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "eco-s3",
+   "title": "S3 How markets are built",
+   "track": "eco",
+   "prereqs": [
+    "eco-s2"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "eco-s4",
+   "title": "S4 Monopolies and oligopolies",
+   "track": "eco",
+   "prereqs": [
+    "eco-s3"
+   ],
+   "planned": false,
+   "completed": null,
+   "reviews": [],
+   "status": "locked"
+  },
+  {
+   "id": "eco-s5",
+   "title": "S5 Public goods and side effects",
+   "track": "eco",
+   "prereqs": [
+    "eco-s4"
    ],
    "planned": false,
    "completed": null,
