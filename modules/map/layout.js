@@ -13,8 +13,13 @@ const SPOT = {
   'jd-s1': [1, -90], 'jd-s2': [1, -133], 'jd-s3': [2, -126], 'jd-s4': [2, -104], 'jd-s5': [2, -82], 'jd-s6': [3, -86], 'jd-s7': [3, -102], 'jd-s8': [3, -119],
   'fl-s1': [1, -45], 'fl-s2': [1, 0], 'fl-s3': [2, 18], 'fl-s4': [2, -5], 'fl-s5': [2, -28], 'fl-s6': [2, -53], 'fl-s7': [3, -64], 'fl-s8': [3, -49], 'fl-s9': [3, -34], 'fl-s10': [3, -19], 'fl-s11': [3, -4], 'fl-s12': [3, 11], 'fl-s13': [3, 26],
   'rm-s1': [1, 45], 'rm-s2': [1, 90], 'rm-s3': [1, 135], 'rm-s4': [2, 140], 'rm-s5': [2, 117], 'rm-s6': [2, 94], 'rm-s7': [2, 71], 'rm-s8d': [2, 46], 'rm-s9c': [3, 43], 'rm-s8': [3, 62], 'rm-s9': [3, 80],
-  'rm-s12': [4, 71], 'rm-s13': [4, 86], 'rm-s14': [4, 101], 'rm-s15': [4, 116], 'rm-s16': [3, 116], 'rm-s17': [3, 135], 'rm-s10': [4, 133], 'rm-s11': [4, 149],
+  'rm-s12': [4, 71], 'rm-s13': [4, 86], 'rm-s14': [4, 101], 'rm-s15': [4, 116], 'rm-s16': [3, 116], 'rm-s17': [3, 134], 'rm-s10': [4, 133], 'rm-s11': [4, 146],
+  'hab-s1': [4, -131], 'hab-s2': [4, -118], 'hab-s3': [4, -105], 'inf-s1': [4, -92], 'inf-s2': [4, -79], 'inf-s3': [4, -66.5], 'inf-s4': [4, -55], 'inf-s5': [5, -45],
+  'ppl-s1': [4, -40], 'ppl-s2': [4, -29.5], 'ppl-s3': [4, -19], 'ppl-s4': [4, -9], 'ppl-s5': [4, 1], 'eco-s1': [4, 11], 'eco-s2': [4, 21], 'eco-s3': [4, 31.5], 'eco-s4': [5, 35], 'eco-s5': [5, 44],
+  'fl-s14': [4, 44], 'fl-s15': [4, 56],
 };
+// Chosen places for the course names, top left corner from the hub. Used while free, otherwise the name finds its own.
+const NAME = { course: [-860, 334], jd: [-860, -750], hab: [-770, -1290], inf: [130, -1405], ppl: [550, -1287], eco: [577, 1079], fin: [155, 1173], rel: [-860, 1097] };
 export const isCapstone = (n) => /capstone/i.test(n.title);
 
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -52,17 +57,19 @@ function place(from, taken, lines) {
   return best; // never null: the last ring is always empty
 }
 
+const off = (x, y, p) => Math.hypot(Math.max(x - p.x, 0, p.x - x - LABEL.w), Math.max(y - p.y, 0, p.y - y - LABEL.h)); // from a name to a point
 // The free patch nearest to the course's own sessions, for its name.
-function label(mine, taken, lines, others, b) {
+function label(mine, taken, lines, others, b, at) {
   const pts = [...taken, ...lines.flatMap(([p, q]) => along(p, q).map((w) => ({ ...w, thin: true })))];
+  const clear = (x, y) => !pts.some((p) => off(x, y, p) < (p.thin ? 12 : BASE.R)) && off(x, y, HUB) >= BASE.HUB + 20
+    && !others.some((o) => x < o.x + LABEL.w + 20 && o.x < x + LABEL.w + 20 && y < o.y + LABEL.h && o.y < y + LABEL.h);
+  if (at && clear(...at)) return { x: at[0], y: at[1] };
   let best = null; let low = Infinity;
   for (let y = b.y0 - LABEL.h; y <= b.y1; y += 20) {
     for (let x = b.x0; x <= b.x1 - LABEL.w; x += 20) {
-      const gap = (p) => Math.hypot(Math.max(x - p.x, 0, p.x - x - LABEL.w), Math.max(y - p.y, 0, p.y - y - LABEL.h));
+      const gap = (p) => off(x, y, p);
       const cost = mine.reduce((s, p) => s + gap(p), 0) / mine.length + Math.min(...mine.map(gap)) * 2 + (Math.max(0, b.y0 - y) + Math.max(0, y + LABEL.h - b.y1)) * 0.3;
-      if (cost >= low) continue;
-      if (pts.some((p) => gap(p) < (p.thin ? 12 : BASE.R + 8)) || gap(HUB) < BASE.HUB + 20) continue;
-      if (others.some((o) => x < o.x + LABEL.w + 20 && o.x < x + LABEL.w + 20 && y < o.y + LABEL.h && o.y < y + LABEL.h)) continue;
+      if (cost >= low || !clear(x, y)) continue;
       low = cost; best = { x, y };
     }
   }
@@ -92,7 +99,7 @@ export function layout(data, k = 1) {
   const names = [];
   for (const t of data.tracks) {
     const mine = data.nodes.filter((n) => n.track === t.id).map((n) => raw.get(n.id));
-    if (mine.length) names.push({ id: t.id, title: t.title, ...label(mine, taken, lines, names, b) });
+    if (mine.length) names.push({ id: t.id, title: t.title, ...label(mine, taken, lines, names, b, NAME[t.id]) });
   }
   const top = Math.min(b.y0, ...names.map((l) => l.y)); const end = Math.max(b.y1, ...names.map((l) => l.y + LABEL.h));
   const X = (x) => (x - b.x0) * k; const Y = (y) => (y - top) * k;

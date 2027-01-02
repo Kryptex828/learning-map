@@ -24,7 +24,7 @@ export const STATE_ICON = { done: IC.check, available: IC.play, locked: IC.lock 
 export const STATE_WORD = { done: 'Done', available: 'Ready', locked: 'Locked' };
 export const fmt = (ymd, long = true) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 export const stop = (status) => `<span class="n-ic" data-status="${status}">${svg(STATE_ICON[status])}</span>`;
-const LINES = 6; // --c-line-0 to 5 and --c-deep-0 to 5 in tokens.css, and GROUND in art.js. shortcut: a 7th course reuses the first colour, add one to each then.
+const LINES = 8; // --c-line-0 to 7 and --c-deep-0 to 7 in tokens.css, and GROUND in art.js. shortcut: a 9th course reuses the first colour, add one to each then.
 // "S6 myTax walkthrough" is how the vault names a session. People see "myTax walkthrough", "Session 6"; Claude still gets the full title.
 const split = (title) => { const m = title.match(/^(?:M(\d+) )?S(\d+) (.+)$/); return m ? { name: m[3], label: m[1] ? `Module ${m[1]}, session ${m[2]}` : `Session ${m[2]}`, code: m[1] ? `${m[1]}.${m[2]}` : m[2] } : { name: title, label: 'Session', code: title.slice(0, 4) }; };
 

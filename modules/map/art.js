@@ -1,7 +1,7 @@
 // Cover art: one poster-style scene per course that changes from session to session, so new sessions get a cover automatically.
 // Pure: art(trackId, colour index, session position from 0, sessions in the course) -> SVG string. Decorative, so always aria-hidden.
 const CREAM = '#FFF3DC';
-const GROUND = ['#EE5230', '#0C6152', '#F4B32C', '#5738CC', '#1F62C4', '#D6467F']; // same order as --c-line-0 to 5 in tokens.css
+const GROUND = ['#EE5230', '#0C6152', '#F4B32C', '#5738CC', '#1F62C4', '#D6467F', '#5C8A1E', '#44546A']; // same order as --c-line-0 to 7 in tokens.css
 const wrap = (bg, body, keep = 'YMid') => `<svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMid${keep} slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${body}</svg>`;
 const r1 = (v) => Math.round(v * 10) / 10;
 
@@ -57,8 +57,38 @@ function illusion(bg, i) {
   return wrap(bg, scenes[i % scenes.length]());
 }
 
+// Habits: a loop of repeats. More of them are filled in as the course goes on.
+function loop(bg, i, n) {
+  const on = Math.round(((i + 1) / Math.max(n, 1)) * 12);
+  const dots = Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * 2 * Math.PI - Math.PI / 2; return `<circle cx="${r1(50 + 34 * Math.cos(a))}" cy="${r1(50 + 34 * Math.sin(a))}" r="${k < on ? 7.5 : 3.5}" fill="${k === on - 1 ? '#FFC23D' : k < on ? CREAM : '#9CC3FF'}"/>`; }).join('');
+  return wrap(bg, `${dots}<path transform="rotate(${i * 120} 50 50)" d="M50 36a14 14 0 1 1 -14 14" fill="none" stroke="#9CC3FF" stroke-width="5" stroke-linecap="round"/>`);
+}
+
+// Influence: a crowd of arrows, all turned towards one point that moves from session to session.
+function sway(bg, i) {
+  const [hx, hy] = [[50, 50], [18, 18], [82, 34], [34, 82], [82, 82]][i % 5];
+  const crowd = [0, 1, 2, 3, 4].flatMap((y) => [0, 1, 2, 3, 4].map((x) => [10 + x * 20, 10 + y * 20])).filter(([x, y]) => Math.hypot(x - hx, y - hy) > 17);
+  return wrap(bg, `${crowd.map(([x, y]) => `<path transform="translate(${x} ${y}) rotate(${r1((Math.atan2(hy - y, hx - x) * 180) / Math.PI)})" d="M7 0L-5 5.5L-2 0L-5 -5.5Z" fill="${CREAM}"/>`).join('')}<circle cx="${hx}" cy="${hy}" r="10" fill="#FFC23D"/>`);
+}
+
+// People: round heads and shoulders. The group and the one picked out change.
+function people(bg, i) {
+  const k = 2 + (i % 4); const hot = (i * 2 + 1 + Math.floor(i / 4)) % k; const s = [0, 0, 19, 15, 12, 10][k];
+  return wrap(bg, Array.from({ length: k }, (_, j) => {
+    const x = r1(50 + (j - (k - 1) / 2) * (86 / k)); const y = j % 2 ? 56 : 48; const f = j === hot ? '#FFC23D' : j % 2 ? '#CFE8A0' : CREAM;
+    return `<path d="M${r1(x - s * 1.25)} 102V${r1(y + s * 2.4)}a${r1(s * 1.25)} ${r1(s * 1.25)} 0 0 1 ${r1(s * 2.5)} 0V102Z" fill="${f}"/><circle cx="${x}" cy="${y}" r="${s}" fill="${f}" stroke="${bg}" stroke-width="2.5"/>`;
+  }).join(''));
+}
+
+// Economics: supply and demand. The curves shift, and the crossing point moves with them.
+function market(bg, i) {
+  const d = [0, 14, -12, 8, -18][i % 5]; const x = 50 + d / 2; const y = 50 - d / 2; // the lines y = 100 - x and y = x - d cross here
+  return wrap(bg, `<g stroke="#8FA3BA" stroke-width="1.4">${[20, 40, 60, 80].map((g) => `<path d="M${g} 0V100M0 ${g}H100"/>`).join('')}</g><path d="M${r1(x)} 100V${r1(y)}H0" fill="none" stroke="#FFC23D" stroke-width="2.4" stroke-dasharray="5 4"/>
+    <g fill="none" stroke-width="6"><path d="M-5 105L105 -5" stroke="${CREAM}"/><path d="M${d - 5} -5L${d + 110} 110" stroke="#FF8A5B"/></g><circle cx="${r1(x)}" cy="${r1(y)}" r="8" fill="#FFC23D"/>`);
+}
+
 // Any course added later: overlapping quarter circles.
 const arcs = (bg, i) => wrap(bg, [0, 1, 2, 3].map((k) => { const x = (k % 2) * 50; const y = Math.floor(k / 2) * 50; return `<path transform="rotate(${((i + k * 3) % 4) * 90} ${x + 25} ${y + 25})" d="M${x} ${y}h50a50 50 0 0 1 -50 50z" fill="${(i + k) % 3 ? CREAM : '#FFFFFF55'}"/>`; }).join(''));
 
-const SCENES = { course: wing, rel: tree, fin: coins, jd: illusion };
+const SCENES = { course: wing, rel: tree, fin: coins, jd: illusion, hab: loop, inf: sway, ppl: people, eco: market };
 export const art = (trackId, colour, i, n) => (SCENES[trackId] || arcs)(GROUND[colour % GROUND.length], i, n);

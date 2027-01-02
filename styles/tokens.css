@@ -30,8 +30,10 @@
     --c-line-3: light-dark(#5738CC, #B8A5FF); /* violet */
     --c-line-4: light-dark(#1D5BB8, #82B4FF); /* blue */
     --c-line-5: light-dark(#B02A66, #F58BB5); /* pink */
+    --c-line-6: light-dark(#3F6B12, #A6D35E); /* green */
+    --c-line-7: light-dark(#4A5A6B, #B5C2D0); /* slate */
     /* the same courses as a dark ground for white text, in both themes */
-    --c-deep-0: #7A1F0A; --c-deep-1: #06382F; --c-deep-2: #4A2300; --c-deep-3: #2A1680; --c-deep-4: #0B2F66; --c-deep-5: #651235;
+    --c-deep-0: #7A1F0A; --c-deep-1: #06382F; --c-deep-2: #4A2300; --c-deep-3: #2A1680; --c-deep-4: #0B2F66; --c-deep-5: #651235; --c-deep-6: #23400A; --c-deep-7: #25303C;
     --c-on-line: light-dark(#FFFFFF, #111113);
     --c-scrim:         rgb(0 0 0 / .48);
     --c-focus:         light-dark(#111113, #F7F7F8);
